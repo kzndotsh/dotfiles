@@ -7,26 +7,6 @@ let
   ollamaExe = lib.getExe ollamaPkg;
 
   ollamaCustomModels = [
-    # 14B @ 8k is tight on 12 GB — pin 4k on these aliases only.
-    # Samplers: DeepSeek-R1-Distill card (temp 0.5–0.7, 0.6 recommended, top_p 0.95); the library tag ships none.
-    {
-      name = "deepseek-r1-14b-4k";
-      modelfile = pkgs.writeText "deepseek-r1-14b-4k.modelfile" ''
-        FROM deepseek-r1:14b
-        PARAMETER num_ctx 4096
-        PARAMETER temperature 0.6
-        PARAMETER top_p 0.95
-      '';
-    }
-    {
-      name = "deepseek-r1-abliterated-14b-4k";
-      modelfile = pkgs.writeText "deepseek-r1-abliterated-14b-4k.modelfile" ''
-        FROM huihui_ai/deepseek-r1-abliterated:14b
-        PARAMETER num_ctx 4096
-        PARAMETER temperature 0.6
-        PARAMETER top_p 0.95
-      '';
-    }
     # Custom template — always emits a system block and skips im_end tokens.
     {
       name = "dusk-rainbow";
@@ -164,20 +144,6 @@ let
         PARAMETER repeat_penalty 1.0
       '';
     }
-    # KansenSakura Eclipse 12B, Q4 ~7.6 GB. Samplers: Retreatcost/KansenSakura-Eclipse-RP-12b card.
-    {
-      name = "kansensakura-eclipse-12b";
-      modelfile = pkgs.writeText "kansensakura-eclipse-12b.modelfile" ''
-        FROM hf.co/mradermacher/KansenSakura-Eclipse-RP-12b-GGUF:Q4_K_M
-        PARAMETER num_ctx 8192
-        PARAMETER temperature 0.8
-        PARAMETER min_p 0.025
-        PARAMETER top_p 0.97
-        PARAMETER top_k 0
-        PARAMETER repeat_penalty 1.05
-        PARAMETER repeat_last_n 64
-      '';
-    }
     # Trial vs hauhau-qwen35 / huihui 9B: same Qwen3.5-9B base. HF's :Q5_K_M tag resolves to the
     # regular (non-MTP) file, ~7.7 GB. Samplers: card, thinking mode (coding: temperature 0.6).
     {
@@ -193,17 +159,6 @@ let
       '';
     }
     # Library tags can't carry our PARAMETERs, so these aliases add the vendor values on top.
-    # qwen2.5-coder: Qwen2.5-Coder-7B-Instruct generation_config.json.
-    {
-      name = "qwen2.5-coder-7b-tuned";
-      modelfile = pkgs.writeText "qwen2.5-coder-7b-tuned.modelfile" ''
-        FROM qwen2.5-coder:7b
-        PARAMETER temperature 0.7
-        PARAMETER top_p 0.8
-        PARAMETER top_k 20
-        PARAMETER repeat_penalty 1.1
-      '';
-    }
     # huihui's tag lacks the presence_penalty 1.5 the official qwen3.5:9b ships; other params inherit.
     {
       name = "qwen3.5-abliterated-9b-tuned";
@@ -238,14 +193,8 @@ in
     # One tag per recipe. Uncensored Qwen daily is huihui 9B; Hauhau is a separate create alias.
     # jaahas + dolphin3 were extra 8/9B copies of the same job.
     loadModels = [
-      "qwen3.5:9b"
-      "deepseek-r1:14b"
-      "gemma4:e4b"
-      "gemma4:12b"
-      "qwen2.5-coder:7b"
       "qwen3-embedding:0.6b"
       "huihui_ai/qwen3.5-abliterated:9b"
-      "huihui_ai/deepseek-r1-abliterated:14b"
       # Vision: captioning / image Q&A (JoyCaption also has a tuned alias above).
       "aha2025/llama-joycaption-beta-one-hf-llava:Q4_K_M"
       "minicpm-v4.6"
@@ -253,7 +202,7 @@ in
     ];
     # Only ollama.service sees these — a bare `ollama run` talks to the server on 127.0.0.1:11434.
     environmentVariables = {
-      OLLAMA_CONTEXT_LENGTH = "8192"; # Default 8k; 14B aliases pin 4k. Do not pull 30B/35B onto this GPU.
+      OLLAMA_CONTEXT_LENGTH = "8192"; # Default 8k. Do not pull 30B/35B onto this GPU.
       OLLAMA_FLASH_ATTENTION = "1";
       OLLAMA_KV_CACHE_TYPE = "q8_0"; # Half the KV memory of f16 with flash attention on
       OLLAMA_NUM_PARALLEL = "1"; # One slot — NUM_PARALLEL multiplies KV (was 2 × 8k)
@@ -270,7 +219,7 @@ in
     # Don't pin DPM=high / COMPUTE here — forced clocks under CS2 caused MES hangs.
     # GameMode unloads models; the SMU ramps on inference.
     ollama-custom-models = {
-      description = "Create Ollama custom models (14B @ 4k, RP, HauhauCS)";
+      description = "Create Ollama custom models (RP, HauhauCS, tuned samplers)";
       after = [ "ollama.service" "ollama-model-loader.service" "network-online.target" ];
       wants = [ "network-online.target" "ollama-model-loader.service" ];
       wantedBy = [ "multi-user.target" ];
@@ -300,6 +249,12 @@ in
               echo "ERROR: failed to create ${m.name}" >&2
               failures=$((failures + 1))
             fi
+          fi
+          # Drop the hf.co/ base tag once the alias exists; rm keeps blobs the alias still references.
+          base="$(sed -n 's/^FROM //p' ${lib.escapeShellArg m.modelfile} | head -n1)"
+          if [[ "$base" == hf.co/* ]] && ${ollamaExe} show ${lib.escapeShellArg m.name} >/dev/null 2>&1 \
+            && ${ollamaExe} show "$base" >/dev/null 2>&1; then
+            ${ollamaExe} rm "$base" || true
           fi
         '') ollamaCustomModels}
         if [[ "$failures" -gt 0 ]]; then
