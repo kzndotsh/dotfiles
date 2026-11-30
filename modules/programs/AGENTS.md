@@ -17,7 +17,7 @@ Not here: Profanity is [`../wrappers/`](../wrappers/AGENTS.md). Cursor argv is [
 | `nix-ld.nix` | `programs.nix-ld` — FHS-style lib set for prebuilt wheels/binaries (core, libc++, audio, GL/X11/GTK, Playwright Chromium/WebKit deps); `LIBRARY_PATH` for `find_library` |
 | `nh.nix` | `programs.nh` → `config.my.dotfilesDir`; weekly clean `--keep 5` |
 | `spicetify.nix` | Tokyo Night Spotify (needs `spicetify-nix` flake module on desktop) |
-| `obs.nix` | `programs.obs-studio` + plugins, v4l2loopback virtual cam, `obs-cmd` / `obs-replay-save` |
+| `obs.nix` | `programs.obs-studio` + plugins, v4l2loopback virtual cam, seeded "Camera" profile/collection, `obs-camera`, `obs-cmd` / `obs-replay-save` |
 
 ## Import
 
@@ -75,6 +75,8 @@ uBlock Origin, Dark Reader, Tokyo Night, 1Password, LLMFeeder, SponsorBlock, Vio
 - `v4l2loopback` 0.15.4 ships depmod indexes that collide with the kernel in buildEnv; `obs.nix` strips `modules.*` in `postInstall`. Drop the override once nixpkgs fixes it
 - `$mod+Print` → `obs-replay-save` (`modules/desktop/sway/keybinds.nix`). Needs OBS **Tools → WebSocket Server Settings** enabled, replay buffer running, and `~/.secrets/obs-websocket.url` = `obsws://localhost:4455/<password>` (mode 600)
 - OBS rewrites `~/.config/obs-studio/` at runtime — seed with tmpfiles `C`, never `L+`
+- `obs-camera` (and the "OBS Camera" desktop entry) = `obs --profile Camera --collection Camera --startvirtualcam`. The seed is EMEET `/dev/video0`, MJPG 1080p30, unflipped, neutral Color Correction; canvas 1080p30. Seeded only if missing: crop/brightness tweaks live in OBS. To reseed, delete `~/.config/obs-studio/basic/{profiles/Camera,scenes/Camera.json}` and run `sudo systemd-tmpfiles --create`
+- Virtual cam label is `OBS Cam` (`card_label`), not "OBS Virtual Camera"
 - RX 6700 XT: H.264/HEVC VA-API only, no AV1 encode
 
 ## Related
