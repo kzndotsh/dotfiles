@@ -11,7 +11,7 @@ Developer tooling — git, direnv, Java (openjdk21), global mise (JS + Python), 
 | `default.nix` | direnv + nix-direnv; system Java (`programs.java` openjdk21 + `JAVA_HOME` session var); imports `cursor.nix`, `git.nix`, `mise.nix`, `claude.nix` |
 | `git.nix` | git + LFS, delta pager, global excludes (store); `core.fsmonitor` / `untrackedCache` off (Cursor/agent writes); `core.editor` = Cursor `--wait`; lazygit file edits stay on micro; global-scope `~/.config/git/{identity,allowed_signers}` (tmpfiles `f+`, rewritten each switch) + writable `~/.config/git/config` that includes `identity` |
 | `cursor.nix` | tmpfiles → store symlinks for `argv.json`, `.cursor/worktrees.json`, `.cursor/rules/worktree.mdc`, `.cursor/setup-worktree-unix.sh` under `config.my.dotfilesDir`; `DOTFILES_DIR` env |
-| `claude.nix` | Claude Code global memory: `claude/global.md` + `claude/rules/*.md` → `~/.claude/` and `~/.claude-2/` as real files (tmpfiles `f+`, rewritten each switch) |
+| `claude.nix` | Claude Code global memory: `claude/global.md` + `claude/rules/*.md` → `~/.claude/` and `~/.claude-2/` as real files (activation script `install`, rewritten each switch; tmpfiles `f+` fails on long content) |
 | `mise.nix` | Global mise: `config.toml` + `conf.d/{nodejs,python}.toml`; `scriptingRequirements` for agent one-shot libs; oneshot `mise-global-tools` |
 
 ## Gotchas
