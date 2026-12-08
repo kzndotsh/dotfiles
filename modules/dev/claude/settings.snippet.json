@@ -1,8 +1,10 @@
 {
-  "model": "opusplan",
+  "model": "opus",
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
-      "options": { "instructionFiles": "claude-md-and-agents-md" }
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
     }
   }
 }
