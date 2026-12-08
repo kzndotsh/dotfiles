@@ -1,0 +1,13 @@
+# AGENTS.md — dev/claude
+
+> Scope: `modules/dev/claude` — inherits [`../AGENTS.md`](../AGENTS.md).
+
+Source for Claude Code global memory, deployed by [`../claude.nix`](../claude.nix) to `~/.claude/` and `~/.claude-2/`.
+
+| File | Deployed as |
+|------|-------------|
+| `global.md` | `~/.claude*/CLAUDE.md` (named `global.md` so it is not loaded as a repo CLAUDE.md) |
+| `rules/*.md` | `~/.claude*/rules/` (every `.md` here is deployed, so `rules/` has no AGENTS.md) |
+| `settings.snippet.json` | not deployed; merge into `~/.claude*/settings.json` by hand |
+
+Keep `global.md` under ~200 lines. Path-scoped rules use `paths:` frontmatter (globs relative to the session's working dir).

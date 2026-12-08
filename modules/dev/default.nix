@@ -4,6 +4,7 @@
     ./cursor.nix
     ./git.nix
     ./mise.nix
+    ./claude.nix
   ];
 
   # java on PATH; module only sets JAVA_HOME via shellInit, so export it for GUI/systemd-launched tools too
