@@ -28,13 +28,42 @@ let
     '';
   });
 
+  # "Open" is not "in use": Firefox keeps /dev/video* open with no stream, so ask the driver instead.
+  # REQBUFS(count=0) allocates nothing but fails EBUSY while another handle is streaming.
+  camBusy = pkgs.writers.writePython3Bin "safeeyes-cam-busy" { } ''
+    import errno
+    import fcntl
+    import glob
+    import os
+    import struct
+    import sys
+
+    VIDIOC_REQBUFS = 0xC0145608  # _IOWR('V', 8, struct v4l2_requestbuffers)
+    busy = []
+    for dev in sorted(glob.glob("/dev/video*")):
+        try:
+            fd = os.open(dev, os.O_RDWR | os.O_NONBLOCK)
+        except OSError:
+            continue
+        try:
+            req = bytearray(struct.pack("IIIIB3x", 0, 1, 1, 0, 0))
+            fcntl.ioctl(fd, VIDIOC_REQBUFS, req)
+        except OSError as e:
+            if e.errno == errno.EBUSY:
+                busy.append(dev)
+        finally:
+            os.close(fd)
+    print(" ".join(busy))
+    sys.exit(0 if busy else 1)
+  '';
+
   callPause = pkgs.writeShellApplication {
     name = "safeeyes-call-pause";
     runtimeInputs = [
       safeeyes
       pkgs.pipewire
       pkgs.jq
-      pkgs.findutils
+      camBusy
       pkgs.systemd
     ];
     text = ''
@@ -47,9 +76,8 @@ let
           and ((.info.props["stream.capture.sink"] // false) | tostring) != "true")' >/dev/null
       }
 
-      # Same signal as wl-video-idle-inhibit: any /dev/video* open (PipeWire, browser, OBS virtual cam).
       cam_busy() {
-        [[ -n $(find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/video*' -print -quit 2>/dev/null) ]]
+        safeeyes-cam-busy >/dev/null
       }
 
       # `safeeyes --disable/--enable` exit 0 even with no instance, so check its D-Bus name instead.
