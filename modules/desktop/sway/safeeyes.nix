@@ -6,14 +6,28 @@ let
   home = config.my.home;
   user = config.my.username;
 
+  # Plugin deps the nixpkgs wrapper lacks: pw-play (audible alert), swayidle (smart pause on Sway),
+  # croniter (health stats). Baked into the wrapper so tray/CLI launches see them too.
+  safeeyes = pkgs.safeeyes.overridePythonAttrs (old: {
+    dependencies = old.dependencies ++ [ pkgs.python3Packages.croniter ];
+    preFixup = old.preFixup + ''
+      makeWrapperArgs+=(--prefix PATH : ${
+        pkgs.lib.makeBinPath [
+          pkgs.pipewire
+          pkgs.swayidle
+        ]
+      })
+    '';
+  });
+
   callPause = pkgs.writeShellApplication {
     name = "safeeyes-call-pause";
-    runtimeInputs = with pkgs; [
-      pipewire
-      jq
-      findutils
+    runtimeInputs = [
       safeeyes
-      systemd
+      pkgs.pipewire
+      pkgs.jq
+      pkgs.findutils
+      pkgs.systemd
     ];
     text = ''
       # Running capture stream = mic in use. Skip peak meters and desktop-audio (sink monitor) capture.
@@ -55,26 +69,42 @@ let
   };
 in
 {
-  # Upstream module adds the package + a user service on graphical-session.target.
-  services.safeeyes.enable = true;
+  # Own unit instead of services.safeeyes: the upstream module hardcodes pkgs.safeeyes and this flake's
+  # pkgs is read-only (no overlays), so it could not pick up the plugin deps below.
+  environment.systemPackages = [ safeeyes ];
 
-  # BindsTo + WantedBy safeeyes: restarts with Safe Eyes, so `paused` never outlives the instance it paused.
-  systemd.user.services.safeeyes-call-pause = {
-    description = "Pause Safe Eyes while the mic or camera is in use";
-    wantedBy = [ "safeeyes.service" ];
-    bindsTo = [ "safeeyes.service" ];
-    after = [ "safeeyes.service" ];
-    serviceConfig = {
-      ExecStart = "${callPause}/bin/safeeyes-call-pause";
-      Restart = "on-failure";
-      RestartSec = 5;
+  systemd = {
+    user.services.safeeyes = {
+      description = "Safe Eyes break reminders";
+      wantedBy = [ "graphical-session.target" ];
+      partOf = [ "graphical-session.target" ];
+      startLimitIntervalSec = 350;
+      startLimitBurst = 10;
+      serviceConfig = {
+        ExecStart = "${safeeyes}/bin/safeeyes";
+        Restart = "on-failure";
+        RestartSec = 3;
+      };
     };
-  };
 
-  # Safe Eyes rewrites its config, so copy a writable file instead of linking the read-only store path.
-  # `C` only copies when the file is missing: delete ~/.config/safeeyes/safeeyes.json to pick up edits here.
-  systemd.tmpfiles.rules = [
-    "d ${home}/.config/safeeyes 0755 ${user} users -"
-    "C ${home}/.config/safeeyes/safeeyes.json 0644 ${user} users - ${./safeeyes.json}"
-  ];
+    # BindsTo + WantedBy safeeyes: restarts with Safe Eyes, so `paused` never outlives the instance it paused.
+    user.services.safeeyes-call-pause = {
+      description = "Pause Safe Eyes while the mic or camera is in use";
+      wantedBy = [ "safeeyes.service" ];
+      bindsTo = [ "safeeyes.service" ];
+      after = [ "safeeyes.service" ];
+      serviceConfig = {
+        ExecStart = "${callPause}/bin/safeeyes-call-pause";
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+    };
+
+    # Safe Eyes rewrites its config, so copy a writable file instead of linking the read-only store path.
+    # `C` only copies when the file is missing: delete ~/.config/safeeyes/safeeyes.json to pick up edits here.
+    tmpfiles.rules = [
+      "d ${home}/.config/safeeyes 0755 ${user} users -"
+      "C ${home}/.config/safeeyes/safeeyes.json 0644 ${user} users - ${./safeeyes.json}"
+    ];
+  };
 }
