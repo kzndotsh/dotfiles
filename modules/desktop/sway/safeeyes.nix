@@ -10,6 +10,14 @@ let
   # croniter (health stats). Baked into the wrapper so tray/CLI launches see them too.
   safeeyes = pkgs.safeeyes.overridePythonAttrs (old: {
     dependencies = old.dependencies ++ [ pkgs.python3Packages.croniter ];
+    # nixpkgs leaves icons + .desktop inside site-packages; the tray item sends only an icon name
+    # (empty IconThemePath), so Waybar needs them in share/icons to draw it.
+    postInstall = (old.postInstall or "") + ''
+      platform=$(echo $out/lib/python*/site-packages/safeeyes/platform)
+      mkdir -p $out/share/applications
+      cp -r $platform/icons $out/share/
+      cp $platform/io.github.slgobinath.SafeEyes.desktop $out/share/applications/
+    '';
     preFixup = old.preFixup + ''
       makeWrapperArgs+=(--prefix PATH : ${
         pkgs.lib.makeBinPath [
