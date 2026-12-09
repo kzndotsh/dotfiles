@@ -17,7 +17,7 @@ Sway Wayland session — config, bar, lock, notifications, launcher.
 | `swaylock.nix` | swaylock-effects (not stock swaylock) |
 | `swaync.nix` | notification center + RuneLite focus-on-notify |
 | `swayr.nix` | fuzzel window switcher + `swayrd` |
-| `safeeyes.nix` + `safeeyes.json` | Safe Eyes enforced breaks (20 s / 20 min, 15 min / 2 h, strict, swaylock after long break) |
+| `safeeyes.nix` + `safeeyes.json` | Safe Eyes enforced breaks (20 s / 20 min, 15 min / 2 h, strict, swaylock after long break; paused while mic/camera in use) |
 
 ## User config symlinks
 
@@ -44,6 +44,7 @@ Each module pins `~/.config/<app>` → `/etc/...` so XDG does not shadow NixOS (
 - swaync: `/etc/xdg/swaync/` (symlinked). Reload: `swaync-client --reload-config`. systemd unit is **not** `wantedBy` graphical-session — D-Bus activation via waybar.
 - **Screencast freeze** (stuck frame in Meet/Zoom/Vesktop): patch `XDPW_PWR_BUFFERS` 2→4 (emersion/xdg-desktop-portal-wlr#395; #396 not merged). ExecStart is the patched binary + `--loglevel=WARN`. Stock xdpw stays in extraPortals for `.portal` files. On freeze: `journalctl --user -u xdg-desktop-portal-wlr -n 50`. Do **not** set PipeWire `link.max-buffers` (already 16).
 - **Safe Eyes**: `safeeyes.json` is copied with tmpfiles `C` (Safe Eyes rewrites it), so it is never overwritten. After editing it here: `rm ~/.config/safeeyes/safeeyes.json`, rebuild (or `sudo systemd-tmpfiles --create`), `systemctl --user restart safeeyes`. No `for_window` rule: the break screen (`app_id` `io.github.slgobinath.SafeEyes`) fullscreens itself per output.
+- **Safe Eyes call pause**: user unit `safeeyes-call-pause` polls every 10 s and runs `safeeyes --disable` while a PipeWire `Stream/Input/Audio` node is `running` (peak meters and sink-monitor capture excluded) or any process holds `/dev/video*` open; `--enable` when both go idle. Disable resets the break timer. Browsers often keep the mic stream running while muted, and the OBS virtual cam (`/dev/video10`) counts as a camera. Logs: `journalctl --user -u safeeyes-call-pause`.
 - `WLR_SCENE_DISABLE_DIRECT_SCANOUT=1` — AMD/RADV fullscreen artifacts (swaywm/sway#8498).
 - Portal `Inhibit=none` — Sway `inhibit_idle` owns idle so it does not fight swayidle.
 
