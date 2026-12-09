@@ -32,6 +32,7 @@ in
     ./swaylock.nix
     ./swaync.nix
     ./swayr.nix
+    ./safeeyes.nix
   ];
 
   programs.sway = {
