@@ -17,10 +17,11 @@
     bindsym $mod+Shift+v exec cliphist list | fuzzel --dmenu | cliphist decode | wl-copy
 
     # Screenshots — full screen, region with satty, or upload to Zipline.
-    bindsym Print exec grim - | wl-copy
+    # grim -l 1: fastest zlib that still compresses; -l 0 writes ~25 MB raw PNGs at 4K.
+    bindsym Print exec grim -l 1 - | wl-copy
     bindsym --release Control+Print exec grim -g "$(slurp)" -t ppm - | satty --filename - --fullscreen --copy-command wl-copy --output-filename ~/Pictures/Screenshots/satty-$(date '+%Y%m%d-%H:%M:%S').png
     bindsym $mod+Shift+s exec ~/.local/bin/zipline-upload
-    bindsym $mod+Shift+Print exec grim -g "$(slurp)" - | wl-copy
+    bindsym $mod+Shift+Print exec grim -l 1 -g "$(slurp)" - | wl-copy
     # OBS replay buffer (modules/programs/obs.nix).
     bindsym --no-repeat $mod+Print exec obs-replay-save
 
