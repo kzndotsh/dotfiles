@@ -162,6 +162,8 @@
       enable = true;
       extras.enable = true;
     };
+    # Blender MCP add-on loads only in blender-sandbox (bwrap, no network); see modules/3d/AGENTS.md.
+    blender.mcp.enable = true;
   };
 
   ai = {

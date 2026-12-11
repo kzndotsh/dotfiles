@@ -12,6 +12,13 @@
 let
   cfg = config.threeD;
   blender = pkgs.pkgsRocm.blender;
+
+  withPython =
+    if cfg.blender.pythonPackages blender.pythonPackages == [ ] then
+      blender
+    else
+      blender.withPackages cfg.blender.pythonPackages;
+
 in
 {
   options.threeD.blender = {
@@ -25,16 +32,16 @@ in
       example = lib.literalExpression "ps: [ ps.scipy ]";
       description = "Python modules for add-ons that import third-party packages (blender.withPackages).";
     };
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      default = withPython;
+      description = "The Blender that gets installed (HIP + Python modules); blender-sandbox runs it too.";
+    };
   };
 
   config = lib.mkIf (cfg.enable && cfg.blender.enable) {
-    environment.systemPackages = [
-      (
-        if cfg.blender.pythonPackages blender.pythonPackages == [ ] then
-          blender
-        else
-          blender.withPackages cfg.blender.pythonPackages
-      )
-    ];
+    environment.systemPackages = [ withPython ];
   };
 }

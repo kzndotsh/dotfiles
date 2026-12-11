@@ -16,6 +16,8 @@ Blender and 3D companions for the **`ikigai` desktop host only** (RX 6700 XT, Sw
 |------|------|
 | `default.nix` | `threeD.enable`, imports |
 | `blender.nix` | `pkgs.pkgsRocm.blender` (HIP Cycles); `threeD.blender.pythonPackages` → `withPackages` |
+| `sandbox.nix` | `blender-sandbox` + "Blender (sandboxed)" desktop entry: bwrap, GPU + Wayland, no network, one rw project dir |
+| `mcp.nix` | `blender-mcp` server (`../../packages/blender-mcp`); add-on loads only in `blender-sandbox` |
 | `tools.nix` | f3d (viewer + thumbnailer), MeshLab, Material Maker |
 | `pipeline.nix` | gltfpack, ktx-tools, ImageMagick, OpenImageIO; gltf-transform via mise; extras: AssetRipper, tev, assimp |
 
@@ -25,6 +27,8 @@ Blender and 3D companions for the **`ikigai` desktop host only** (RX 6700 XT, Sw
 |------|---------|---------|
 | `blender.enable` | true | Blender with HIP |
 | `blender.pythonPackages` | `_: [ ]` | Python modules for add-ons that import third-party packages |
+| `blender.sandbox.enable` | false | `blender-sandbox` launcher |
+| `blender.mcp.enable` | false | Blender MCP server + add-on (turns the sandbox on) |
 | `tools.enable` | false | f3d, MeshLab, Material Maker |
 | `pipeline.enable` | false | GLB/texture CLIs + gltf-transform (mise `conf.d/3d.toml`) |
 | `pipeline.extras.enable` | false | AssetRipper, tev, assimp (needs `pipeline.enable`) |
@@ -41,6 +45,23 @@ Blender and 3D companions for the **`ikigai` desktop host only** (RX 6700 XT, Sw
 - **gltfpack vs gltf-transform:** gltfpack is the fast one-shot packer (`-cc` meshopt, `-tc` KTX2); gltf-transform is for inspect/validate/prune/resize steps. three.js loads both with `MeshoptDecoder` + `KTX2Loader`.
 - **AssetRipper:** `AssetRipper` starts a local web UI and opens a browser. GPL-3, from nixpkgs.
 - **No global `LD_LIBRARY_PATH`** for Python wheels (UnityPy etc.): nix-ld already ships zlib; see `../programs/nix-ld.nix`. Use mise's Python for venvs.
+
+## Blender MCP (sandboxed)
+
+The add-on runs **any Python the model sends** with Blender's rights; upstream's "weak sandbox" only blocks `sys.exit`. So it is never loaded by plain `blender`, only by `blender-sandbox`:
+
+- bwrap with `--unshare-all` (no network), `--clearenv`, read-only `/nix/store`, `/dev/kfd` + `/dev/dri` + `/sys` for HIP, Wayland/PipeWire sockets only.
+- `$HOME` inside is `~/.local/share/blender-sandbox/home` (separate prefs, add-ons, caches). The one writable host dir is `BLENDER_PROJECT` (default `~/3d`), bound at its real path so MCP file paths match.
+- Add-on TCP `:9876` crosses out via a unix socket (socat inside + socat on host `127.0.0.1:9876`); that port is the only way in or out. Any local process can reach it while the sandbox runs.
+- Flatpak is not an alternative: its sandbox breaks HIP (blender#120451).
+
+Setup, once:
+1. Start "Blender (sandboxed)" (or `blender-sandbox file.blend`).
+2. Preferences → System → enable **Allow Online Access** (the add-on refuses to start without it; the netns still has no network).
+3. Preferences → Add-ons → enable **MCP** (System repo). Start its server, or tick auto-start.
+4. Register with Claude Code by hand, per config dir: `claude mcp add -s user blender -- /run/current-system/sw/bin/blender-mcp` and the same with `CLAUDE_CONFIG_DIR=~/.claude-2`. Not done in Nix on purpose.
+
+Server: `mcp_1` (upstream pins `mcp<2`; 2.x renamed `mcp.server.fastmcp`). Bump: change `version` + `hash` in `packages/blender-mcp/default.nix` (git tags on projects.blender.org; the web UI 403s fetchers).
 
 ## Related
 
