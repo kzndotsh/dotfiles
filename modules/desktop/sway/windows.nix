@@ -20,6 +20,11 @@
     for_window [app_id="xdg-desktop-portal-gtk"] floating enable
     for_window [title="^Open File$"] floating enable
 
+    # Blender (plain and blender-sandbox): extra windows are titled "Blender <Area>"; the
+    # main window starts with the file name, so it keeps tiling. The splash is in-window.
+    for_window [app_id="(?i)blender" title="^Blender (Preferences|File View|Render|Info Log|Drivers Editor)$"] floating enable, move position center
+    for_window [title="^Blender Animation Player$"] floating enable
+
     # Steam popups, friends list, big picture, and gamescope tearing rules.
     for_window [app_id="steam"] floating enable border normal
     for_window [class="(?i)^steam$" title="^Steam$"] floating enable border normal
