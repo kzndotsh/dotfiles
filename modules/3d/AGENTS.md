@@ -59,7 +59,7 @@ Setup, once:
 1. Start "Blender (sandboxed)" (or `blender-sandbox file.blend`).
 2. Preferences → System → enable **Allow Online Access** (the add-on refuses to start without it; the netns still has no network).
 3. Preferences → Add-ons → enable **MCP** (System repo). Start its server, or tick auto-start.
-4. Register with Claude Code by hand, per config dir: `claude mcp add -s user blender -- /run/current-system/sw/bin/blender-mcp` and the same with `CLAUDE_CONFIG_DIR=~/.claude-2`. Not done in Nix on purpose.
+4. Claude Code: registered once (2026-12-11) as user-scope `blender` in `~/.claude.json` and `~/.claude-2/.claude.json` via `claude mcp add -s user blender -- /run/current-system/sw/bin/blender-mcp` (prefix `env -u CLAUDE_CONFIG_DIR` / `CLAUDE_CONFIG_DIR=~/.claude-2` to pick the dir). Not in Nix: Claude Code owns those files.
 
 Server: `mcp_1` (upstream pins `mcp<2`; 2.x renamed `mcp.server.fastmcp`). Bump: change `version` + `hash` in `packages/blender-mcp/default.nix` (git tags on projects.blender.org; the web UI 403s fetchers).
 
