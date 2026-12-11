@@ -17,7 +17,10 @@
           cursor-style = block_hollow
           cursor-style-blink = false
           mouse-hide-while-typing = true
+          # Selection only feeds PRIMARY (middle-click); keep the real clipboard for app copies.
           copy-on-select = true
+          # Default is paste_from_selection, which pastes the terminal's own selection, not app copies.
+          keybind = shift+insert=paste_from_clipboard
           clipboard-trim-trailing-spaces = true
           scrollback-limit = 10000
           confirm-close-surface = false
