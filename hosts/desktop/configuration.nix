@@ -22,6 +22,7 @@
     ../../modules/dev
     ../../modules/gaming
     ../../modules/music
+    ../../modules/3d
     ../../modules/wine
     ../../modules/lab
   ];
@@ -151,6 +152,11 @@
       effects.enable = true;
       drums.enable = true;
     };
+    tools.enable = true;
+  };
+
+  threeD = {
+    enable = true;
     tools.enable = true;
   };
 
