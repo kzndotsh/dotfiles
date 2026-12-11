@@ -6,7 +6,7 @@ Custom flake packages and local build trees. One subdirectory per package.
 
 ## Quick facts
 
-- One flake output per package dir (listed below); `airi`, `risuai`, `llm-cors-proxy` are not outputs, `w-okada` is a module callPackage
+- One flake output per package dir (listed below); `airi`, `risuai`, `llm-cors-proxy` are not outputs, `w-okada` and `blender-mcp` are module callPackages
 - Build one: `nix build .#packages.x86_64-linux.<name>`; pin hashes on src/patch changes
 - **Verify:** `nix build .#packages.x86_64-linux.kiro-gateway`
 
@@ -23,7 +23,8 @@ packages/
 ├── airi/               # AIRI: Stage Web Docker build.sh + desktop FHS (not a flake output)
 ├── risuai/             # RisuAI Docker build.sh (not a flake output)
 ├── llm-cors-proxy/     # uv script — CORS pass-through for browser RisuAI :8850 (not a flake output)
-└── w-okada/            # w-okada setup/start/mic scripts (module ai.wOkada)
+├── w-okada/            # w-okada setup/start/mic scripts (module ai.wOkada)
+└── blender-mcp/        # Blender Lab MCP server + add-on (module threeD.blender.mcp)
 ```
 
 ## Packages
@@ -37,6 +38,7 @@ packages/
 | `wl-video-idle-inhibit/` | `wl-video-idle-inhibit` | Inhibit swayidle while `/dev/video*` open |
 | `xembedsniproxy/` | `xembedsniproxy` | KDE XEmbed → SNI tray proxy, patched for AWT icons (SimpleX) |
 | `w-okada/` | *(module callPackage)* | w-okada RVC helpers for `ai/w-okada.nix` |
+| `blender-mcp/` | *(module callPackage)* | Blender Lab MCP server **1.0.3** (`mcp_1`); `passthru.addon` = System extensions dir |
 | `airi/` | *(none)* | `airi:local` image (`build.sh`, `ai/airi.nix`) + desktop FHS wrapper `fhs.nix` |
 | `risuai/` | *(none)* | `risuai:local` image (`build.sh`, `ai/risuai.nix`) |
 | `llm-cors-proxy/` | *(none)* | `server.py` uv script: CORS pass-through to an OpenAI-compatible API for browser RisuAI (`127.0.0.1:8850`); no Nix consumer |
@@ -47,6 +49,7 @@ packages/
 - `modules/ai/kiro-gateway.nix` — kiro-gateway
 - `modules/ai/kirocrew.nix` — kirocrew
 - `modules/ai/w-okada.nix` — w-okada scripts
+- `modules/3d/mcp.nix`, `modules/3d/sandbox.nix` — blender-mcp
 - `modules/ai/airi.nix` — airi image
 - `modules/ai/risuai.nix` — risuai image
 - `modules/desktop/sway/autostart.nix` — wl-video-idle-inhibit, xembedsniproxy
