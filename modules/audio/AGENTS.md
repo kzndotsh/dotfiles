@@ -12,7 +12,7 @@ Not on hardened-vm or VPS.
 |------|------|
 | `default.nix` | Imports the two modules; rtkit; `@realtime` PAM (`rtprio` 98 / memlock / nice -11) |
 | `pipewire.nix` | PipeWire + Pulse/ALSA (32-bit); 48 kHz, quantum 512 |
-| `wireplumber.nix` | FiiO/Yeti/EMEET priorities, Yeti profile+volume, disable PCI, USB suspend off |
+| `wireplumber.nix` | FiiO/Yeti/EMEET priorities, Yeti profile+volume, disable PCI, USB suspend off, no volume restore for Vesktop `vencord-*` nodes |
 
 JACK compat and `libpipewire-module-rt` are **not** here: `music/` (`97-music-rt`, 2s RT limit) and `gaming/` (`98-gaming-rt`, 200 ms). First loaded RT module wins — music 97 currently beats gaming 98. Do not paste RT blobs into this dir.
 
@@ -24,6 +24,7 @@ JACK compat and `libpipewire-module-rt` are **not** here: `music/` (`97-music-rt
 - WirePlumber: sink `priority.session` > 1500 can make the sink monitor the default source. FiiO is 2000; Yeti input is 2500 so the mic still wins.
 - `allowed-rates` includes 44100 — PipeWire default is empty (kernel/BT issues). Graph switches only when idle.
 - Screencast knobs are in the Sway portal, not here.
+- Vesktop screenshare audio (venmic) goes through `vencord-sink` → `vencord-screen-share`. WirePlumber used to restore a near-zero volume on `vencord-screen-share`, so streams had no audio; `55-venmic-no-restore` stops that. `vencord-sink` being muted is venmic's own doing and is expected.
 - Bluetooth audio (AirPods Pro) has no WirePlumber rules here: it appears as a `bluez5` card after pairing + reconnect, but the FiiO/Yeti priorities keep it from becoming the default sink — pick it in pavucontrol. Default profile is A2DP SBC-XQ (AAC available); the mic only exists in `headset-head-unit` (CVSD, no mSBC profile offered), which drops playback to call quality.
 
 ## Verify

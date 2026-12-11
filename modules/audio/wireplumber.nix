@@ -82,6 +82,19 @@ _:
       ];
     };
 
+    # Vesktop's venmic recreates these nodes per screenshare; a restored near-zero volume on
+    # vencord-screen-share made stream audio silent, and venmic sets its own mute state anyway.
+    "55-venmic-no-restore" = {
+      "stream.rules" = [
+        {
+          matches = [{ "node.name" = "~vencord-*"; }];
+          actions.update-props = {
+            "state.restore-props" = false;
+          };
+        }
+      ];
+    };
+
     # Default capture volume when WirePlumber has no saved route. Linear: 0.22 is the 60% that
     # pavucontrol and `wpctl` show (0.6^3), about -13 dB, which measured well for fish-voice.
     # 0.8 linear would be about -2 dB, far louder. A saved route in
