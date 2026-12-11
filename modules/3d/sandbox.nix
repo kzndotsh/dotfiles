@@ -19,6 +19,12 @@ let
   inherit (pkgs.callPackage ../../packages/blender-mcp { }) addon;
   socat = lib.getExe pkgs.socat;
 
+  # No /etc in the sandbox; the add-on binds "localhost", which needs a hosts file to resolve.
+  hosts = pkgs.writeText "blender-sandbox-hosts" ''
+    127.0.0.1 localhost
+    ::1 localhost
+  '';
+
   inner = pkgs.writeShellScript "blender-sandbox-inner" ''
     ${lib.optionalString mcp ''
       ${socat} UNIX-LISTEN:/run/mcp/blender.sock,fork,unlink-early TCP:127.0.0.1:9876 &
@@ -61,6 +67,7 @@ let
         --ro-bind /nix/store /nix/store \
         --ro-bind /run/opengl-driver /run/opengl-driver \
         --ro-bind /etc/fonts /etc/fonts \
+        --ro-bind ${hosts} /etc/hosts \
         --ro-bind /run/current-system/sw/share/icons /run/current-system/sw/share/icons \
         --ro-bind /sys /sys \
         --proc /proc \
