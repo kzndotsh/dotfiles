@@ -31,6 +31,7 @@ dotfiles/
 │   ├── windows-vm/            # Windows 11 libvirt guest (NixVirt XML; flake entry is a topology stub)
 │   └── vps/                   # Hetzner cx33 (`#vps` = kzn.sh)
 ├── modules/                   # no `common/` — imported explicitly by hosts
+│   ├── 3d/                    # Blender (HIP), f3d, MeshLab, Material Maker
 │   ├── identity.nix           # NixOS wrapper around lib/identity.nix (`config.my.*`)
 │   ├── ai/                    # Ollama, ComfyUI, Open WebUI, voice, w-okada, kiro, kirocrew, llmcord, opencode, RisuAI, AIRI
 │   ├── audio/ boot/ desktop/  # desktop/sway/ is the WM
@@ -84,6 +85,7 @@ Every tracked directory has an **AGENTS.md** except generated `.terraform/`, ven
 | Gaming / Steam / Wine      | `modules/gaming/`                                                    | Requires `nix-gaming` input + Cachix        |
 | Quest VR (WiVRn / WayVR)   | `modules/gaming/vr.nix` (`gaming.vr`)                                | Quest 2 wireless; `systemctl --user start wivrn`, `wayvr --replace --show` |
 | Music production           | `modules/music/`                                                     | See `music/AGENTS.md`                        |
+| Blender / 3D               | `modules/3d/` (`threeD.*`)                                           | HIP Cycles via `pkgsRocm.blender`; see `3d/AGENTS.md` |
 | Wine (shared)              | `modules/wine/`                                                      | wine-tkg; gaming + music                     |
 | kiro-gateway / models      | `modules/ai/kiro-gateway.nix`, `packages/kiro-gateway/`              | `:9000`, keys in `~/.secrets/ai.env`         |
 | llmcord (Discord bot)      | `modules/ai/llmcord.nix`                                             | `ai.llmcord`; `~/.secrets/llmcord.env` (`DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`) |
