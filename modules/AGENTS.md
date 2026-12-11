@@ -8,7 +8,7 @@ NixOS modules for desktop (+ cherry-picked for hardened-vm). Identity lives in [
 | Dir | Purpose |
 |-----|---------|
 | `identity.nix` | `config.my.*` defaults from `lib/identity.nix` (imported via flake, not this list) |
-| `3d/` | Blender (HIP Cycles via `pkgsRocm`), f3d, MeshLab, Material Maker (`threeD.*`) |
+| `3d/` | Blender (HIP Cycles via `pkgsRocm`), f3d, MeshLab, Material Maker, GLB/texture pipeline CLIs (`threeD.*`) |
 | `ai/` | Ollama, ComfyUI, Open WebUI, voice, kiro-gateway, kirocrew, llmcord, opencode, airi, risuai, w-okada |
 | `audio/` | PipeWire + WirePlumber (Yeti X, FiiO) |
 | `boot/` | systemd-boot, Zen kernel, sysctl, udev, zram/THP |

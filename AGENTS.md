@@ -31,7 +31,7 @@ dotfiles/
 │   ├── windows-vm/            # Windows 11 libvirt guest (NixVirt XML; flake entry is a topology stub)
 │   └── vps/                   # Hetzner cx33 (`#vps` = kzn.sh)
 ├── modules/                   # no `common/` — imported explicitly by hosts
-│   ├── 3d/                    # Blender (HIP), f3d, MeshLab, Material Maker
+│   ├── 3d/                    # Blender (HIP), f3d, MeshLab, Material Maker, glTF/texture pipeline
 │   ├── identity.nix           # NixOS wrapper around lib/identity.nix (`config.my.*`)
 │   ├── ai/                    # Ollama, ComfyUI, Open WebUI, voice, w-okada, kiro, kirocrew, llmcord, opencode, RisuAI, AIRI
 │   ├── audio/ boot/ desktop/  # desktop/sway/ is the WM

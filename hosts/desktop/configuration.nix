@@ -158,6 +158,10 @@
   threeD = {
     enable = true;
     tools.enable = true;
+    pipeline = {
+      enable = true;
+      extras.enable = true;
+    };
   };
 
   ai = {
