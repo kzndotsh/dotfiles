@@ -6,8 +6,8 @@
   environment.etc."sway/config.d/10-keybinds.conf".text = ''
     # Launchers, clipboard, and notification toggles.
     bindsym --no-repeat $mod+Return exec $term
-    # Ghostty quick terminal (dropdown); its own global: keybinds don't work on Sway.
-    bindsym --no-repeat $mod+Shift+Return exec ghostty +toggle-quick-terminal
+    # Ghostty quick terminal via D-Bus: the wrapper's --config-file prefix hides `+toggle-quick-terminal`.
+    bindsym --no-repeat $mod+Shift+Return exec gdbus call --session --dest com.mitchellh.ghostty --object-path /com/mitchellh/ghostty --method org.gtk.Actions.Activate toggle-quick-terminal '[]' '{}'
     bindsym $mod+d exec $menu
     bindsym $mod+grave exec swayr switch-window
     bindsym $mod+backslash exec swayr switch-window

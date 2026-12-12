@@ -36,7 +36,8 @@
           shell-integration-features = sudo,ssh-env,ssh-terminfo
           quick-terminal-position = top
           quick-terminal-size = 40%
-          quick-terminal-autohide = true
+          # Sway does not focus the layer surface on map, so autohide hid it instantly.
+          quick-terminal-autohide = false
         ''}"
       ];
     };
