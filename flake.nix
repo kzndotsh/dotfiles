@@ -8,7 +8,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Fish Audio proxy (nixosModules.default → services.fish-audio-suite-proxy).
+    # Fish Audio proxy (nixosModules.proxy → services.fish-audio-suite-proxy).
     fish-audio-suite = {
       url = "github:kzndotsh/fish-audio-suite";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -189,7 +189,7 @@
           inputs.NixVirt.nixosModules.default
           inputs.spicetify-nix.nixosModules.spicetify
           inputs.nix-topology.nixosModules.default
-          inputs.fish-audio-suite.nixosModules.default
+          inputs.fish-audio-suite.nixosModules.proxy
           "${nixpkgs}/nixos/modules/misc/nixpkgs/read-only.nix"
           { nixpkgs.pkgs = pkgs; }
         ];
