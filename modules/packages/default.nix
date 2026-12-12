@@ -18,8 +18,55 @@ let
     '';
   };
 
+  # Second account: own Electron profile (separate login + single-instance lock) and the same
+  # Claude Code config dir as the `claude2` alias (modules/shell/zsh.nix).
+  claudeDesktop2 = pkgs.symlinkJoin {
+    name = "claude-desktop2";
+    paths = [
+      (pkgs.writeShellScriptBin "claude-desktop2" ''
+        export CLAUDE_CONFIG_DIR="$HOME/.claude-2"
+        exec ${claudeDesktop}/bin/claude-desktop --user-data-dir="$HOME/.config/Claude-2" "$@"
+      '')
+      (pkgs.makeDesktopItem {
+        name = "claude-desktop2";
+        desktopName = "Claude (2)";
+        genericName = "AI Assistant";
+        exec = "claude-desktop2 %U";
+        icon = "claude-desktop";
+        categories = [ "Utility" "Development" ];
+        startupWMClass = "com.anthropic.Claude";
+      })
+      # claude:// (sign-in callback) goes to whichever profile is running; both → fuzzel picks.
+      (pkgs.writeShellScriptBin "claude-url-handler" ''
+        # Chromium passes --user-data-dir to every child; SingletonLock pids are FHS-namespaced.
+        running() { pgrep -f -- "--user-data-dir=$HOME/\.config/$1( |$)" >/dev/null; }
+        target=claude-desktop
+        if running Claude-2; then
+          if ! running Claude; then
+            target=claude-desktop2
+          else
+            pick=$(printf 'Claude\nClaude (2)\n' | fuzzel --dmenu --prompt 'Sign in to: ') || exit 0
+            [ "$pick" = "Claude (2)" ] && target=claude-desktop2
+          fi
+        fi
+        if [ "$target" = claude-desktop2 ]; then
+          exec claude-desktop2 "$@"
+        fi
+        exec ${claudeDesktop}/bin/claude-desktop "$@"
+      '')
+      (pkgs.makeDesktopItem {
+        name = "claude-url-handler";
+        desktopName = "Claude URL handler";
+        exec = "claude-url-handler %u";
+        noDisplay = true;
+        mimeTypes = [ "x-scheme-handler/claude" ];
+      })
+    ];
+  };
+
   # nixpkgs sets AWS_LC_SYS_USE_SYSTEM=1, so Rust apps that only ship openssl fail in aws-lc-sys.
   withAwsLc = p: p.overrideAttrs (old: { buildInputs = old.buildInputs ++ [ pkgs.aws-lc ]; });
+
 in
 {
   environment.systemPackages = with pkgs; [
@@ -127,6 +174,7 @@ in
     code-cursor
     inputs.grok-bot.packages.${pkgs.stdenv.hostPlatform.system}.default
     claudeDesktop
+    claudeDesktop2
     duf
     ncdu
     tokei

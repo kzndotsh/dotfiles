@@ -298,6 +298,7 @@ in
       "x-scheme-handler/cursor" = "cursor-url-handler.desktop";
       "x-scheme-handler/sand" = "grok-bot.desktop";
       "x-scheme-handler/grokbot" = "grok-bot.desktop";
+      "x-scheme-handler/claude" = "claude-url-handler.desktop";
     }
     // lib.genAttrs imageTypes (_: swayimgHandler)
     // lib.genAttrs archiveTypes (_: archiveHandler)

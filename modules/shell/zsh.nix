@@ -91,6 +91,7 @@ in
       "dc" = "docker compose";
       "dps" = "docker ps";
       "dexec" = "docker exec -it";
+      "claude2" = "CLAUDE_CONFIG_DIR=$HOME/.claude-2 claude"; # second Claude Code account; `claude` keeps ~/.claude
       emptydirs = "find . -type d -empty -delete";
     };
 
