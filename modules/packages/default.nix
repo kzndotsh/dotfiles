@@ -145,13 +145,14 @@ in
     mdformat          # Markdown formatter (CommonMark)
     prettier          # JS / TS / JSON / CSS / HTML / MD
     typos             # source-code spell checker
-    wakatime-cli      # coding time tracker CLI (editor plugins call it)
+    wakatime-cli      # coding time tracker CLI (editor plugins call it); nixpkgs tracks latest
     inxi
     fastfetch
     ripgrep
     fd
     fzf
     jq
+    bc
     bat
     comma
     glow
