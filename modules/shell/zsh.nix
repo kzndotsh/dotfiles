@@ -18,6 +18,9 @@ let
   '';
 in
 {
+  # Claude Code's Bash tool runs $SHELL; the model writes bash, so run bash.
+  environment.sessionVariables.CLAUDE_CODE_SHELL = "${pkgs.bashInteractive}/bin/bash";
+
   programs.zsh = {
     enable = true;
     # Skip the first-run wizard if ~/.zshrc is missing.
@@ -25,6 +28,10 @@ in
       zsh-newuser-install() { :; }
       if [[ -n "$CURSOR_AGENT" ]]; then
         export STARSHIP_CONFIG=${cursorAgentStarship}
+      fi
+      # Claude Code `zsh -c` fallback when CLAUDE_CODE_SHELL is not inherited (anthropics/claude-code#103027).
+      if [[ -n "$CLAUDECODE" && -n "$ZSH_EXECUTION_STRING" ]]; then
+        setopt no_nomatch sh_word_split no_equals no_aliases
       fi
       # Non-interactive shells (Cursor agent `zsh -c`) skip interactiveShellInit — hook direnv + mise shims here.
       if command -v direnv >/dev/null 2>&1; then
