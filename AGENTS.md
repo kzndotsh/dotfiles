@@ -93,6 +93,7 @@ Every tracked directory has an **AGENTS.md** except generated `.terraform/`, ven
 | OpenCode                   | `modules/ai/opencode.nix`                                            | `~/.config/opencode/opencode.jsonc` (tmpfiles); Kiro provider → `:9000` |
 | RisuAI / AIRI              | `modules/ai/risuai.nix`, `modules/ai/airi.nix`, `packages/{risuai,airi}/` | Docker `:6001` / `:6100`; `systemctl start docker-risuai` / `docker-airi` |
 | Local LLM / image gen      | `modules/ai/`                                                        | Ollama `:11434`, ComfyUI `:8188`             |
+| Claude Code voice loop     | `modules/voice/` (`voice.enable`)                                    | whisper.cpp ROCm `:2022` + Kokoro `:8880` + `voicemode` MCP; see `voice/AGENTS.md` |
 | Voice (STT + TTS)          | `modules/ai/voice.nix` + `ai.voice` in desktop host                  | Open WebUI follows `openWebui.stt` / `tts`; Fish proxy `:8849` + `fish-voice` CLI from `fish-audio-suite` |
 | Security lab               | `modules/lab/` (`lab.*` in desktop host)                             | Tools, NM OpenVPN, vuln Docker targets on localhost (not autostart) |
 | Google Drive               | `modules/services/gdrive.nix`                                        | rclone automount `/mnt/gdrive`; token in `~/.config/rclone/rclone.conf` |

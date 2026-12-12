@@ -23,6 +23,7 @@
     ../../modules/gaming
     ../../modules/music
     ../../modules/3d
+    ../../modules/voice
     ../../modules/wine
     ../../modules/lab
   ];
@@ -165,6 +166,9 @@
     # Blender MCP add-on loads only in blender-sandbox (bwrap, no network); see modules/3d/AGENTS.md.
     blender.mcp.enable = true;
   };
+
+  # Local voice loop for Claude Code; see modules/voice/AGENTS.md. Kokoro is ai.voice.kokoro below.
+  voice.enable = true;
 
   ai = {
     voice = {
