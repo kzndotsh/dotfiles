@@ -41,9 +41,13 @@ in
   systemd = {
     services.kiro-gateway = {
       description = "kiro-gateway — Anthropic-compatible proxy (port 9000)";
-      after = [ "network.target" ];
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
       restartTriggers = [ kiroGatewayPkg ];
+      # wait-online is off (boot/power.nix), so DNS can be down at start: the token refresh
+      # then exits 3. Retry forever instead of landing in `failed` after 5 tries.
+      startLimitIntervalSec = 0;
       serviceConfig = {
         Type = "simple";
         User = config.my.username;
@@ -51,9 +55,11 @@ in
         EnvironmentFile = [ "-${aiEnvFile}" ];
         ExecStart = kiroGatewayStart;
         Restart = "on-failure";
-        RestartSec = 5;
-        # Missing API key (1) or empty credentials (3) — don't fail `nh os switch`.
-        SuccessExitStatus = "1 3";
+        RestartSec = 10;
+        # Missing API key (1): retrying can't help, and it must not fail `nh os switch`.
+        # Exit 3 (no account initialised, e.g. DNS not up yet) restarts; with no start
+        # limit it sits in auto-restart rather than `failed`, so switch still succeeds.
+        SuccessExitStatus = "1";
       };
     };
 
@@ -70,7 +76,8 @@ in
       unitConfig.ConditionPathExists = "${config.my.secretsDir}/cloudflared/kiro.json";
       serviceConfig = {
         ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --credentials-file ${config.my.secretsDir}/cloudflared/kiro.json run --url http://127.0.0.1:9000 kiro";
-        Restart = "on-failure";
+        # cloudflared exits 0 on SIGTERM; on-failure left the tunnel down after a stray kill.
+        Restart = "always";
         RestartSec = 5;
       };
     };

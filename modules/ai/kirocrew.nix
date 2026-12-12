@@ -239,7 +239,8 @@ in
           unitConfig.ConditionPathExists = "${config.my.secretsDir}/cloudflared/crew.json";
           serviceConfig = {
             ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --credentials-file ${config.my.secretsDir}/cloudflared/crew.json run --url http://127.0.0.1:${toString cfg.port} --http-host-header 127.0.0.1:${toString cfg.port} crew";
-            Restart = "on-failure";
+            # cloudflared exits 0 on SIGTERM; on-failure left the tunnel down after a stray kill.
+            Restart = "always";
             RestartSec = 5;
           };
         };

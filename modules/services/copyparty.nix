@@ -26,7 +26,8 @@ in
       unitConfig.ConditionPathExists = filesCred;
       serviceConfig = {
         ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --credentials-file ${filesCred} run --url http://127.0.0.1:3923 files";
-        Restart = "on-failure";
+        # cloudflared exits 0 on SIGTERM; on-failure left the tunnel down after a stray kill.
+        Restart = "always";
         RestartSec = 5;
       };
     };
