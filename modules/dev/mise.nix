@@ -73,6 +73,7 @@ let
     tiktoken==0.14.0
     pypdf==6.16.2
     markdown-it-py==4.2.0
+    phonenumbers==9.0.44
   '';
 
   miseGlobalToolsScript = pkgs.writeShellScript "mise-global-tools" ''
