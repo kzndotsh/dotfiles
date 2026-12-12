@@ -109,6 +109,9 @@ in
   systemd.user.services.mise-global-tools = {
     description = "Install mise global dev tools";
     wantedBy = [ "default.target" ];
+    # Re-run on switch when a pinned version or the scripting lib set changes; otherwise the unit is
+    # unchanged across rebuilds and a bump (e.g. node) leaves `mise WARN missing: …` until a manual install.
+    restartTriggers = [ nodejsFragment pythonFragment scriptingRequirements ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
