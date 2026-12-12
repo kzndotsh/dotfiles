@@ -60,6 +60,8 @@ in
           cfg.stt.language
           "--convert"
         ];
+        # --convert writes each upload to ./<tmp>.wav; cwd would be the hidden $HOME.
+        WorkingDirectory = "/tmp";
         Restart = "on-failure";
         RestartSec = 3;
         # Loopback-only server: no reason to see $HOME or open other sockets.
