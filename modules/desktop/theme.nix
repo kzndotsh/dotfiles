@@ -101,7 +101,7 @@ in
         cursor-theme = "catppuccin-mocha-blue-cursors";
         cursor-size = lib.gvariant.mkInt32 24;
         color-scheme = "prefer-dark";
-        font-name = "Inter Nerd Font 11";
+        font-name = "Inter Nerd Font 12";
       };
     };
   }];
@@ -124,7 +124,7 @@ in
       gtk-icon-theme-name=TokyoNight-SE
       gtk-cursor-theme-name=catppuccin-mocha-blue-cursors
       gtk-cursor-theme-size=24
-      gtk-font-name=Inter Nerd Font 11
+      gtk-font-name=Inter Nerd Font 12
       EOF
       # Drop shadow on popup decorations so we don't get a double border around menus.
       echo '.popup decoration { margin: 0; }' > ${user.home}/.config/gtk-3.0/gtk.css
@@ -138,7 +138,7 @@ in
       gtk-icon-theme-name=TokyoNight-SE
       gtk-cursor-theme-name=catppuccin-mocha-blue-cursors
       gtk-cursor-theme-size=24
-      gtk-font-name=Inter Nerd Font 11
+      gtk-font-name=Inter Nerd Font 12
       EOF
       echo '.popup decoration { margin: 0; }' > ${user.home}/.config/gtk-4.0/gtk.css
     '';
