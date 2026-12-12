@@ -111,6 +111,8 @@ in
           compinit -C -d "$_comp_cache"
         else
           compinit -d "$_comp_cache"
+          # compinit leaves an unchanged dump untouched, so bump the mtime or every shell takes this slow path.
+          touch "$_comp_cache"
         fi
         unset _comp_cache
 
