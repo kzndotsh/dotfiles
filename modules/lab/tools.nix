@@ -73,6 +73,21 @@ in
       pwntools
       radare2
       ghidra
+      jadx # APK -> Java/Kotlin (Android)
+      ilspycmd # .NET / Unity C# DLL decompiler (Windows managed)
+      apktool # APK manifest + resource decode (REA decode-android-resources)
+      llvm # llvm-objdump / llvm-nm for Mach-O (macOS)
+      binwalk # firmware carving (REA firmware route)
+      unblob # firmware extraction (REA firmware route)
+
+      # REA (reverse-engineer-anything) ships via npm, not nixpkgs. The wrapper pins a
+      # REA-compatible node (>=24.22.1) directly, so it works from any shell (bash/zsh,
+      # interactive or `-c`) without depending on mise activation reaching that shell.
+      # GHIDRA_INSTALL_DIR below lets REA's Ghidra provider decompile.
+      (writeShellScriptBin "rea" ''
+        export PATH="${nodejs_24}/bin:$PATH"
+        exec ${nodejs_24}/bin/npx -y rea-agents@6.9.0 "$@"
+      '')
 
       # wireless / mitm on lan
       aircrack-ng

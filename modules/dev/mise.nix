@@ -21,7 +21,8 @@ let
 
   nodejsFragment = pkgs.writeText "nodejs.toml" ''
     [tools]
-    node = "24.20.0"
+    # >=24.22.1 so `rea` (reverse-engineer-anything, npm) accepts the runtime; stays on LTS 24.
+    node = "24.22.2"
     pnpm = "10.33.0"
     bun = "1.3.13"
   '';
