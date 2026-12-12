@@ -1,5 +1,10 @@
 {
   "model": "opus",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
       "options": {
