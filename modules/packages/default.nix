@@ -188,7 +188,7 @@ in
     curl
     rsync
     file
-    nvtopPackages.amd
+    nvtop
     pciutils
     usbutils
     killall
