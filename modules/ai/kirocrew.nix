@@ -28,6 +28,38 @@ let
     "-o IdentitiesOnly=yes -o IdentityAgent=none"
     "-o UserKnownHostsFile=${sshDir}/known_hosts -o StrictHostKeyChecking=accept-new"
   ];
+  # BASH_ENV: every `bash -c` an agent runs loads the nix-direnv devshell cache nearest $PWD.
+  # direnv never hooks non-interactive shells, and `nix develop` cannot reach the blocked daemon.
+  # The rc's shellHook echoes and its TMPDIR is a build-time path, so silence it and restore TMPDIR.
+  crewBashEnv = pkgs.writeText "kirocrew-bash-env" ''
+    if [ -z "''${IN_NIX_SHELL:-}" ]; then
+      __crew_dir=$PWD __crew_rc=
+      while [ -n "$__crew_dir" ] && [ -z "$__crew_rc" ]; do
+        for __crew_f in "$__crew_dir"/.direnv/flake-profile-*.rc; do
+          [ -e "$__crew_f" ] || continue
+          if [ -z "$__crew_rc" ] || [ "$__crew_f" -nt "$__crew_rc" ]; then __crew_rc=$__crew_f; fi
+        done
+        [ -n "$__crew_rc" ] || __crew_dir=''${__crew_dir%/*}
+      done
+      # Skip a cache whose store path was garbage-collected.
+      if [ -n "$__crew_rc" ] && [ -e "''${__crew_rc%.rc}" ]; then
+        __crew_opts=$- __crew_tmp=''${TMPDIR-} __crew_pwd=$PWD __crew_oldpwd=''${OLDPWD-}
+        set +eu
+        # shellHook paths use $PWD, so source from the project root.
+        cd "$__crew_dir" && . "$__crew_rc" >/dev/null 2>&1
+        cd "$__crew_pwd"
+        OLDPWD=$__crew_oldpwd
+        if [ -n "$__crew_tmp" ]; then
+          export TMPDIR=$__crew_tmp TMP=$__crew_tmp TEMP=$__crew_tmp TEMPDIR=$__crew_tmp
+        else
+          unset TMPDIR TMP TEMP TEMPDIR
+        fi
+        case $__crew_opts in *e*) set -e ;; esac
+        case $__crew_opts in *u*) set -u ;; esac
+      fi
+      unset __crew_dir __crew_rc __crew_f __crew_opts __crew_tmp __crew_pwd __crew_oldpwd
+    fi
+  '';
   confinedPath = lib.concatStringsSep ":" (
     map (d: "${home}/${d}") [
       ".local/share/mise/shims"
@@ -83,6 +115,7 @@ let
       # Keep tool caches out of the desktop's ~/.cache.
       XDG_CACHE_HOME = "${crewDir}/xdg-cache";
       PATH = lib.mkForce confinedPath;
+      BASH_ENV = "${crewBashEnv}";
     };
     # NixOS units only get coreutils/findutils/grep/sed/systemd.
     # The gateway execs host tools by name (`git init`, `gh`, …). Give it
@@ -192,6 +225,8 @@ in
           ".local/share/cargo"
           ".local/share/rustup"
           ".local/share/go"
+          # direnv approvals: desktop `direnv allow` carries in; agents can't approve their own .envrc.
+          ".local/share/direnv"
           ".local/bin"
           ".config/mise"
           ".config/npm"
