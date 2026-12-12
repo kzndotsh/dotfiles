@@ -233,6 +233,43 @@ in
           find . -type f | sed -n 's/.*\.\([^.]*\)$/\1/p' | sort -u
         }
 
+        # patch-bin: permanently fix a downloaded ELF binary so it works on NixOS
+        # without relying on LD_LIBRARY_PATH at runtime.
+        # Usage: patch-bin /path/to/binary
+        # Rewrites the ELF interpreter to the system glibc linker and sets RPATH to
+        # the nix-ld lib dir. The binary stays in-place; only its ELF headers change.
+        patch-bin() {
+          local bin="$1"
+          if [[ -z "$bin" || ! -f "$bin" ]]; then
+            echo "Usage: patch-bin <path-to-elf-binary>" >&2
+            return 1
+          fi
+          local interp
+          interp="$(${pkgs.patchelf}/bin/patchelf --print-interpreter "$bin" 2>/dev/null)"
+          if [[ -z "$interp" ]]; then
+            echo "patch-bin: $bin has no ELF interpreter (statically linked or not an ELF?)" >&2
+            return 1
+          fi
+          local nix_interp="/lib64/ld-linux-x86-64.so.2"
+          local nix_ld_libs="/run/current-system/sw/share/nix-ld/lib"
+          echo "  interpreter: $interp → $nix_interp"
+          echo "  rpath: $nix_ld_libs"
+          ${pkgs.patchelf}/bin/patchelf \
+            --set-interpreter "$nix_interp" \
+            --set-rpath "$nix_ld_libs" \
+            "$bin" && echo "patch-bin: $bin patched OK"
+        }
+
+        # ldd-nix: show which of a binary's needed libs are/aren't found via nix-ld
+        ldd-nix() {
+          local bin="$1"
+          if [[ -z "$bin" || ! -f "$bin" ]]; then
+            echo "Usage: ldd-nix <path-to-binary>" >&2
+            return 1
+          fi
+          LD_LIBRARY_PATH="/run/current-system/sw/share/nix-ld/lib" ldd "$bin" 2>&1
+        }
+
         source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
         zstyle ':fzf-tab:*' use-fzf-default-opts yes
         zstyle ':fzf-tab:*' fzf-flags --height=40% --layout=reverse --border
