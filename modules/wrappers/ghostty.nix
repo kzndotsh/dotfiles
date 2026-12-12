@@ -34,6 +34,9 @@
           gtk-tabs-location = hidden
           async-backend = io_uring
           shell-integration-features = sudo,ssh-env,ssh-terminfo
+          quick-terminal-position = top
+          quick-terminal-size = 40%
+          quick-terminal-autohide = true
         ''}"
       ];
     };
