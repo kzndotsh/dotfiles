@@ -38,6 +38,11 @@ Comms (**vesktop**, Element, Gajim, Signal, Telegram), media (**`czkawka-full`**
 
 ## Gotchas
 
+- `wakatime-cli` CPU spikes (from `wakatime-cli --sync-ai-activity`, run by the claude-code-wakatime plugin) have two known causes, neither of them in Nix:
+  1. A stuck offline queue: `~/.wakatime/offline_heartbeats.bdb` grows to tens of MB while syncs fail. Fix connectivity to `api.wakatime.com`, then delete the file.
+  2. The AI-sync scan window is pinned to the oldest per-session cutoff in `~/.wakatime/wakatime-internal-ai-parsing.json`, so every run rereads all of `~/.kiro/sessions/cli` (GBs, since Kiro Crew makes many sessions). Fixed 2026-12-12 (96 s → 0.9 s per run): back the file up, then drop Kiro and OpenClaw session entries whose cutoff is more than 7 days old (jq on `.parsers.<name>.sessions`). Repeat if it creeps back. Upstream: wakatime/wakatime-cli#1691.
+
+  Check which file a running sync is reading with `ls -l /proc/$(pgrep -x wakatime-cli)/fd`. Keep the plugin enabled; don't pin an older CLI.
 - `inter` here does **not** register the font — that is `fonts.packages` in `modules/desktop/fonts.nix`.
 - `claudeDesktop`: llm-agents' Linux build is a nixpkgs `buildFHSEnv`, whose `/etc` is a fixed list (no `gitconfig`; host `/etc` at `/.host-etc`). Claude Code sessions inside the app then run git without system config. The override adds `extraBwrapArgs` `--ro-bind-try /etc/gitconfig /etc/gitconfig` (same as the pending upstream PR; drop it once merged). Identity/signing also live in `~/.config/git` (see `modules/dev`).
 
