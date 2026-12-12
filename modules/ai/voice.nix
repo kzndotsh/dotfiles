@@ -130,7 +130,7 @@ in
 
       (lib.mkIf cfg.kokoro.enable {
         kokoro-tts = {
-          image = "ghcr.io/remsky/kokoro-fastapi-cpu:latest";
+          image = "ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0";
           ports = [ "127.0.0.1:8880:8880" ];
           autoStart = false;
         };
