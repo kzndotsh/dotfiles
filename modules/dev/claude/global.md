@@ -55,7 +55,7 @@ Never read, list, search, open, edit, or otherwise touch anything under `/mnt/cr
 
 ## Models and agents
 
-- Opus for planning, review, verification, and anything risky. Sonnet for day-to-day implementation and long stretches of work. Have Sonnet review Sonnet's output before calling it done.
+- Opus for planning, review, verification, and anything risky. Sonnet for day-to-day implementation and long stretches of work. Have Opus review Sonnet's output before calling it done.
 - When spawning subagents, set the model explicitly (`opus` or `sonnet`).
 - Never use Fable unless I ask for it.
 
