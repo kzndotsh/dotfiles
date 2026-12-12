@@ -35,6 +35,6 @@ claude                                   # then ask: "use the voicemode converse
 - **Mise vs uv:** mise exports `UV_PYTHON_DOWNLOADS=never`; the wrapper overrides it for itself only.
 - **Do not** run `voicemode service install` / `voicemode whisper|kokoro install`: Nix owns the services.
 - **Claude Code registration** is imperative (Claude owns its JSON), once per config dir, user scope:
-  `claude mcp add -s user -e VOICEMODE_TTS_BASE_URLS=http://127.0.0.1:8880/v1 -e VOICEMODE_STT_BASE_URLS=http://127.0.0.1:2022/v1 -e VOICEMODE_VOICES=af_sky voicemode -- /run/current-system/sw/bin/voicemode`
-  (prefix `env -u CLAUDE_CONFIG_DIR` for `~/.claude`, `CLAUDE_CONFIG_DIR=~/.claude-2` for the other).
+  `claude mcp add -s user voicemode -e VOICEMODE_TTS_BASE_URLS=http://127.0.0.1:8880/v1 -e VOICEMODE_STT_BASE_URLS=http://127.0.0.1:2022/v1 -e VOICEMODE_VOICES=af_sky -- /run/current-system/sw/bin/voicemode`
+  (done 2026-12-12 in both; the name must precede `-e`; prefix `env -u CLAUDE_CONFIG_DIR` for `~/.claude`, `CLAUDE_CONFIG_DIR=~/.claude-2` for the other).
 - **Fish** (cloud, `ai.voice.fish`) is the paid alternative; point `VOICEMODE_TTS_BASE_URLS` at `:8849/v1` to use it.
