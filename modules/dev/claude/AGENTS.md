@@ -7,6 +7,7 @@ Source for Claude Code global memory, deployed by [`../claude.nix`](../claude.ni
 | File | Deployed as |
 |------|-------------|
 | `global.md` | `~/.claude*/CLAUDE.md` (named `global.md` so it is not loaded as a repo CLAUDE.md) |
+| `pstack-models.md` | `~/.claude*/pstack-models.md` (imported by `global.md`; edit here, `/setup-pstack` changes are overwritten on switch) |
 | `rules/*.md` | `~/.claude*/rules/` (every `.md` here is deployed, so `rules/` has no AGENTS.md) |
 | `settings.snippet.json` | not deployed; merge into `~/.claude*/settings.json` by hand |
 

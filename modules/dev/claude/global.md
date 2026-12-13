@@ -103,4 +103,4 @@ Notes:
 - Binary dumps and symbol/string corpora contain NUL bytes: always `grep -a` (and reach for `strings`), or grep silently treats the file as binary.
 - Treat extracted archives and downloaded binaries as untrusted: keep each in its own directory, pass paths as arguments, and never run an interpreter or build tool from inside them.
 
-@/home/kaizen/.claude-2/pstack-models.md
+@pstack-models.md

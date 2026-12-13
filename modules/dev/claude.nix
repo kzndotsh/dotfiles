@@ -22,6 +22,7 @@ let
     ${inst} -d -m 0700 ${dir}
     ${inst} -d -m 0755 ${dir}/rules
     ${inst} -m 0644 ${src}/global.md ${dir}/CLAUDE.md
+    ${inst} -m 0644 ${src}/pstack-models.md ${dir}/pstack-models.md
     ${lib.concatMapStrings (f: "${inst} -m 0644 ${src}/rules/${f} ${dir}/rules/${f}\n") ruleFiles}
   '';
 in
