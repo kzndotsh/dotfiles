@@ -24,6 +24,16 @@ Never read, list, search, open, edit, or otherwise touch anything under `/mnt/cr
 - In a repo with `flake.nix`/`.envrc`, assume direnv loads the dev shell; use `nix develop -c <cmd>` if a tool is missing.
 - Prebuilt Linux binaries may fail with "not found"/no such file: that's the ELF interpreter. nix-ld is on; `patch-bin <file>` fixes it permanently. Don't chase LD_LIBRARY_PATH hacks.
 - `/bin/bash` exists. Your Bash tool runs bash (`CLAUDE_CODE_SHELL`); interactive shell is zsh.
+- sudo needs no password (`wheelNeedsPassword = false`), so nothing stops a destructive command. Read-only `sudo` (`journalctl`, `systemctl status`) is fine; ask before any other sudo. I'm in the `docker` and `libvirtd` groups. NixOS containers are system units named `docker-<name>`.
+- `/tmp` is tmpfs (RAM, wiped on reboot). Put large downloads and builds elsewhere.
+- Timezone America/New_York. GitHub user `kzndotsh`; domain `kzn.sh`.
+
+## Hardware and local services
+
+- GPU is an AMD RX 6700 XT, 12 GB VRAM, ROCm (no CUDA). ROCm needs `HSA_OVERRIDE_GFX_VERSION=10.3.0` (gfx1031 runs as gfx1030). 128 GB RAM.
+- Only one heavy GPU job at a time: run `ollama ps` before ML work and expect a loaded model to hold VRAM.
+- The firewall allows every port, so `0.0.0.0` is reachable from the LAN. Bind dev servers to `127.0.0.1` unless I ask otherwise.
+- Ports already taken (check `ss -ltnp` before picking one): Ollama `11434`, kiro-gateway `9000` (Anthropic-compatible), Open WebUI `4000`, open-terminal `8000`, ComfyUI `8188`, whisper `2022`, Kokoro `8880`, copyparty `3923`, qBittorrent `8080`, Kiro Crew `5476`, RisuAI `6001`, AIRI `6100`, Tor SOCKS `127.0.0.1:9050`, lab targets `3000` and `8901-8910`.
 
 ## Tools to prefer
 
@@ -31,6 +41,14 @@ Never read, list, search, open, edit, or otherwise touch anything under `/mnt/cr
 - Nix: `nixfmt`, `statix check .`, `deadnix`, `nix flake check --no-build`, `nvd`/`nix-tree` for diffs, `nom` for build output. For NixOS option/package lookups use the `mcp-nixos` MCP server or `nix search`, not memory.
 - Formatters/linters already installed: `ruff`, `shellcheck`, `shfmt`, `taplo`, `yamllint`, `markdownlint-cli2`, `prettier`, `typos`. Run the matching one on files you touch.
 - Task runner: `just` if a `justfile` exists.
+- Also installed: `curl-impersonate` (sites that block plain curl), `hyperfine`, `tokei`, `typst`, `pandoc`, `wrangler`, `tofu`, `nix-index`, `ipython`, `httpie`.
+- Desktop: Wayland clipboard `wl-copy`/`wl-paste`, screenshots `grim` + `slurp`, `notify-send` to tell me a long job finished. `$EDITOR` is micro, browser is Firefox; Chromium is there for Web Bluetooth and Playwright (its libs are in nix-ld).
+
+## Python environment
+
+- The global mise Python already has common libs (requests, httpx, aiohttp, anthropic, openai, mcp, rich, typer, bs4, lxml, pyyaml, pillow, …; pinned in `modules/dev/mise.nix`). Scratch scripts can import them directly.
+- uv won't download interpreters (`UV_PYTHON_DOWNLOADS=never`): `uv python install` fails and other versions come from mise.
+- A wheel failing with `libfoo.so: cannot open shared object file` → add the lib to `~/dotfiles/modules/programs/nix-ld.nix`, not `LD_LIBRARY_PATH`. TLS cert errors from mise Python are fixed by `SSL_CERT_FILE` (needs a fresh login).
 
 ## Git
 
@@ -63,6 +81,7 @@ Never read, list, search, open, edit, or otherwise touch anything under `/mnt/cr
 
 - 2-space indent by default (Nix, JSON, YAML, TOML, shell). Python follows ruff.
 - UI theming is Tokyo Night everywhere (night variant).
+- In UIs, charts and themes, show differences with lightness contrast, labels, shapes or patterns, never hue alone, and don't give a colour name as the only cue. Keep UI text large.
 - Comments explain *why* in one line; don't narrate what the code does.
 - Security- and privacy-first defaults: loopback binds, firewall on, least privilege.
 
