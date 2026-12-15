@@ -2,7 +2,7 @@
 
 > Scope: `modules/dev/claude` — inherits [`../AGENTS.md`](../AGENTS.md).
 
-Source for Claude Code global memory, deployed by [`../claude.nix`](../claude.nix) to `~/.claude/` and `~/.claude-2/`.
+Source for Claude Code global memory, deployed by [`../claude.nix`](../claude.nix) to `~/.claude/` and `~/.claude-2/`. [`../codex.nix`](../codex.nix) also builds `~/.codex/AGENTS.md` from `global.md` + `rules/` (drops `## Models and agents` and `@` imports), so keep both agents in mind when editing.
 
 | File | Deployed as |
 |------|-------------|

@@ -90,6 +90,7 @@ Every tracked directory has an **AGENTS.md** except generated `.terraform/`, ven
 | kiro-gateway / models      | `modules/ai/kiro-gateway.nix`, `packages/kiro-gateway/`              | `:9000`, keys in `~/.secrets/ai.env`         |
 | llmcord (Discord bot)      | `modules/ai/llmcord.nix`                                             | `ai.llmcord`; `~/.secrets/llmcord.env` (`DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`) |
 | Kiro Crew                  | `modules/ai/kirocrew.nix`, `kirocrew-mullvad.nix`, `packages/kirocrew/` | Loopback `:5476`, drives `kiro-cli`; Mullvad netns → **system** unit; `crew.kzn.sh` behind Cloudflare Access |
+| OpenAI Codex CLI           | `modules/dev/codex.nix` (`dev.codex`)                                | `/etc/codex/config.toml` defaults + `~/.codex/AGENTS.md` from `modules/dev/claude/`; ChatGPT desktop behind `dev.codex.desktop.enable` |
 | OpenCode                   | `modules/ai/opencode.nix`                                            | `~/.config/opencode/opencode.jsonc` (tmpfiles); Kiro provider → `:9000` |
 | RisuAI / AIRI              | `modules/ai/risuai.nix`, `modules/ai/airi.nix`, `packages/{risuai,airi}/` | Docker `:6001` / `:6100`; `systemctl start docker-risuai` / `docker-airi` |
 | Local LLM / image gen      | `modules/ai/`                                                        | Ollama `:11434`, ComfyUI `:8188`             |
