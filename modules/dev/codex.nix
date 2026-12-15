@@ -105,7 +105,8 @@ let
     feedback.enabled = false;
     cli_auth_credentials_store = "auto";
     mcp_oauth_credentials_store = "auto";
-    file_opener = "cursor";
+    # micro has no URI scheme, so file links stay plain text.
+    file_opener = "none";
     # `codex --oss` talks to the local Ollama (:11434).
     oss_provider = "ollama";
     # Root AGENTS.md here is large; repos with only CLAUDE.md still get read.
