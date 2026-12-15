@@ -170,6 +170,12 @@
   # Local voice loop for Claude Code; see modules/voice/AGENTS.md. Kokoro is ai.voice.kokoro below.
   voice.enable = true;
 
+  # Codex CLI + ChatGPT desktop; options and sandbox profile in modules/dev/codex.nix.
+  dev.codex = {
+    enable = true;
+    desktop.enable = true;
+  };
+
   ai = {
     voice = {
       speaches.enable = true;
