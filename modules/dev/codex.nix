@@ -206,9 +206,6 @@ in
       // lib.optionalAttrs (config.threeD.blender.mcp.enable or false) {
         blender.command = "blender-mcp";
       }
-      // lib.optionalAttrs (config.voice.enable or false) {
-        voicemode.command = "voicemode";
-      }
     );
 
     environment.etc."codex/config.toml".source = toml.generate "codex-config.toml" settings;
