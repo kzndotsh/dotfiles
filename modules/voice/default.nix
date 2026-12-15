@@ -1,14 +1,13 @@
-# Local voice loop for Claude Code — whisper.cpp STT (ROCm) + Kokoro TTS + VoiceMode MCP.
+# Local voice backends — whisper.cpp STT (ROCm) + Kokoro TTS, for any client (no MCP glue here).
 #
-# Submodules: stt voicemode. Kokoro is not here: it is the existing ai.voice.kokoro container.
+# Submodules: stt. Kokoro is not here: it is the existing ai.voice.kokoro container.
 { config, lib, ... }:
 {
   imports = [
     ./stt.nix
-    ./voicemode.nix
   ];
 
-  options.voice.enable = lib.mkEnableOption "local voice loop for Claude Code (whisper.cpp STT, Kokoro TTS, VoiceMode)";
+  options.voice.enable = lib.mkEnableOption "local voice backends (whisper.cpp STT, Kokoro TTS)";
 
   config = lib.mkIf config.voice.enable {
     assertions = [

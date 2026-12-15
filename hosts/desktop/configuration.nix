@@ -167,7 +167,7 @@
     blender.mcp.enable = true;
   };
 
-  # Local voice loop for Claude Code; see modules/voice/AGENTS.md. Kokoro is ai.voice.kokoro below.
+  # Local STT backend (whisper.cpp); see modules/voice/AGENTS.md. Kokoro is ai.voice.kokoro below.
   voice.enable = true;
 
   # Codex CLI + ChatGPT desktop; options and sandbox profile in modules/dev/codex.nix.

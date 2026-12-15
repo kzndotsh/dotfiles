@@ -25,7 +25,7 @@ NixOS modules for desktop (+ cherry-picked for hardened-vm). Identity lives in [
 | `packages/` | Desktop-only systemPackages (flat list) |
 | `programs/` | Desktop barrel (1Password, Firefox, nh, SSH, Spicetify). VM imports `firefox.nix` only. |
 | `services/` | Desktop barrel: Docker, libvirt, Vagrant, copyparty, daemons, gdrive, tor, qui, qbittorrent, polkit, AI (not sshd) |
-| `voice/` | Local voice loop for Claude Code: whisper.cpp ROCm STT, VoiceMode MCP wrapper (Kokoro lives in `ai/voice.nix`) |
+| `voice/` | Local voice backends: whisper.cpp ROCm STT (Kokoro lives in `ai/voice.nix`) |
 | `shell/` | zsh, starship, fzf |
 | `wrappers/` | nix-wrappers (fuzzel, ghostty, profanity, btop, micro, lazygit) |
 | `wine/` | Shared Wine stack (wine-tkg, winetricks, Xft rendering) |
