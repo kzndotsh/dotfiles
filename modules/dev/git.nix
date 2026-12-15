@@ -1,4 +1,4 @@
-# Git — delta pager, Cursor commit editor, 1Password SSH signing, gh credential helper, LFS.
+# Git — delta pager, micro commit editor, 1Password SSH signing, gh credential helper, LFS.
 { pkgs, lib, config, ... }:
 let
   globalExcludes = pkgs.writeText "git-global-excludes" ''
@@ -50,7 +50,7 @@ in
           signingkey = "~/.ssh/id_ed25519.pub";
         };
         core = {
-          editor = "cursor --reuse-window --wait";
+          editor = "micro";
           autocrlf = "input";
           pager = "delta";
           excludesfile = globalExcludes;

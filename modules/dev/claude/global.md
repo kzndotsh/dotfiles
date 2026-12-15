@@ -56,7 +56,7 @@ Never read, list, search, open, edit, or otherwise touch anything under `/mnt/cr
 - Commit small and often: one logical change per commit. Don't batch unrelated edits.
 - Branch names: `feat/…`, `fix/…`, `chore/…`, `docs/…`, `refactor/…` in kebab-case. Branch first if on `main`, except in `~/dotfiles`, where I commit straight to `main`.
 - No AI attribution anywhere: no `Co-Authored-By: Claude` trailer, no `Claude-Session:` trailer or session link, no "Generated with Claude Code" line in commits, PR bodies, or comments. Settings also set `attribution` off; this rule covers sessions that miss them.
-- Always `git commit -m` (or `-F`): `core.editor` is Cursor `--wait` and will hang a non-interactive shell.
+- Always `git commit -m` (or `-F`): `core.editor` is micro, an interactive terminal editor that will hang a non-interactive shell.
 - Commits are SSH-signed through 1Password (`op-ssh-sign`). If signing fails, stop and tell me; never use `--no-gpg-sign` or change `commit.gpgsign`.
 - Config is `pull.rebase`, `merge.ff=only`, `push.autoSetupRemote`. Prefer `git commit --fixup` + autosquash over amending pushed commits; `push --force-with-lease` only on my own branches.
 - Don't push, merge, or open PRs unless I ask.
