@@ -42,20 +42,6 @@ let
     '') ruleFiles}
   '';
 
-  # Desktop toast on `agent-turn-complete`; Codex passes the event JSON as $1.
-  notify = pkgs.writeShellApplication {
-    name = "codex-notify";
-    runtimeInputs = [
-      pkgs.jq
-      pkgs.libnotify
-    ];
-    text = ''
-      [ "$(jq -r '.type' <<<"$1")" = agent-turn-complete ] || exit 0
-      msg=$(jq -r '."last-assistant-message" // "Turn complete" | .[0:200]' <<<"$1")
-      notify-send --app-name=Codex "Codex finished" "$msg"
-    '';
-  };
-
   # Key read at runtime so it never lands in the store.
   braveMcp = pkgs.writeShellScript "codex-mcp-brave" ''
     key=${home}/.secrets/brave-api-key
@@ -112,10 +98,13 @@ let
     # Root AGENTS.md here is large; repos with only CLAUDE.md still get read.
     project_doc_max_bytes = 65536;
     project_doc_fallback_filenames = [ "CLAUDE.md" ];
-    tui.notifications = true;
+    # Codex sends OSC 9 while the terminal is unfocused; Ghostty shows it as a desktop notification.
+    tui = {
+      notifications = true;
+      notification_method = "osc9";
+    };
     mcp_servers = cfg.mcpServers;
   }
-  // lib.optionalAttrs cfg.notify.enable { notify = [ (lib.getExe notify) ]; }
   // lib.optionalAttrs (cfg.model != null) { inherit (cfg) model; };
 in
 {
@@ -133,10 +122,6 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       description = "Default model; null leaves Codex's own default.";
-    };
-
-    notify.enable = lib.mkEnableOption "notify-send toast when a Codex turn finishes" // {
-      default = true;
     };
 
     sandbox = {

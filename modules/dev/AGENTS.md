@@ -12,7 +12,7 @@ Developer tooling — git, direnv, Java (openjdk21), global mise (JS + Python), 
 | `git.nix` | git + LFS, delta pager, global excludes (store); `core.fsmonitor` / `untrackedCache` off (Cursor/agent writes); `core.editor` = micro; lazygit file edits stay on micro; global-scope `~/.config/git/{identity,allowed_signers}` (tmpfiles `f+`, rewritten each switch) + writable `~/.config/git/config` that includes `identity` |
 | `cursor.nix` | tmpfiles → store symlinks for `argv.json`, `.cursor/worktrees.json`, `.cursor/rules/worktree.mdc`, `.cursor/setup-worktree-unix.sh` under `config.my.dotfilesDir`; `DOTFILES_DIR` env |
 | `claude.nix` | Claude Code global memory: `claude/global.md` + `claude/rules/*.md` → `~/.claude/` and `~/.claude-2/` as real files (activation script `install`, rewritten each switch; tmpfiles `f+` fails on long content) |
-| `codex.nix` | `dev.codex.*`: Codex CLI (llm-agents.nix) + `bubblewrap`; defaults in `/etc/codex/config.toml` (system layer, `nixos` permissions profile, MCP servers, notify-send hook, `file_opener = "none"`); `~/.codex/AGENTS.md` built from `claude/global.md` + `claude/rules/` (activation script); optional ChatGPT desktop, `codex-acp`, `codex-auth` |
+| `codex.nix` | `dev.codex.*`: Codex CLI (llm-agents.nix) + `bubblewrap`; defaults in `/etc/codex/config.toml` (system layer, `nixos` permissions profile, MCP servers, built-in OSC 9 notifications, `file_opener = "none"`); `~/.codex/AGENTS.md` built from `claude/global.md` + `claude/rules/` (activation script); optional ChatGPT desktop, `codex-acp`, `codex-auth` |
 | `mise.nix` | Global mise: `config.toml` + `conf.d/{nodejs,python}.toml`; `scriptingRequirements` for agent one-shot libs; oneshot `mise-global-tools` |
 
 ## Gotchas
