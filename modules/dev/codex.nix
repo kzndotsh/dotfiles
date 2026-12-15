@@ -54,7 +54,10 @@ let
   chatgpt = pkgs.symlinkJoin {
     name = "chatgpt";
     paths = [ agentPkgs.chatgpt ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
+    nativeBuildInputs = [
+      pkgs.makeWrapper
+      pkgs.imagemagick
+    ];
     postBuild = ''
       wrapProgram $out/bin/chatgpt --add-flags "--password-store=gnome-libsecret"
       # Upstream `share` is a symlink into the unwrapped output; rebuild it as writable dirs.
@@ -64,6 +67,12 @@ let
       rm $out/share/applications/chatgpt.desktop
       sed 's#x-scheme-handler/http;x-scheme-handler/https;##' "$share/applications/chatgpt.desktop" \
         > $out/share/applications/chatgpt.desktop
+      # Upstream ships only a 1024px pixmap; launchers like fuzzel look up `Icon=` in hicolor.
+      for size in 48 128 256 512; do
+        dir=$out/share/icons/hicolor/''${size}x''${size}/apps
+        mkdir -p $dir
+        magick "$share/pixmaps/chatgpt.png" -resize ''${size}x''${size} $dir/chatgpt.png
+      done
     '';
   };
 
