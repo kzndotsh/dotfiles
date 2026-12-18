@@ -7,7 +7,7 @@ Interactive shell — zsh, starship, fzf. micro / btop are [`../wrappers/`](../w
 ## Quick facts
 
 - zsh, starship, fzf (Ctrl-R history, Ctrl-T files), zoxide, vivid, mise
-- **`/bin/bash`**: tmpfiles symlink → `bashInteractive` so `#!/bin/bash` shebangs work (NixOS only creates `/bin/sh` by default). Interactive login shell stays zsh — do **not** set `programs.bash.enable` (it fights for `defaultUserShell`).
+- **`/bin/bash`**: tmpfiles symlink `/usr/bin/bash` → `bashInteractive` so `#!/bin/bash` shebangs work (NixOS only creates `sh`). nixpkgs now makes `/bin` a symlink to `usr/bin`; never add links under `/bin` itself, or the `binsh` activation snippet can't swap the old `/bin` dir out (leaves `/.bin.tmp`). Interactive login shell stays zsh — do **not** set `programs.bash.enable` (it fights for `defaultUserShell`).
 - **`command_timeout = 1000`** in Starship — first `git status` on `cd` into a large repo can exceed the default 500ms limit.
 - **Git prompt** (`default.nix`): `⎇ branch` → `rebasing 2/5` (when active) → `N staged · N changed · N new` → `↑N ahead · ↓N behind` → `detached @ hash`. No symbol salad (`!+?~`).
 - **Nix dev shell** (`nix_shell`): ` · nix flake` when direnv loads `use flake` — means the project dev shell is on PATH, not a generic “dev mode”.

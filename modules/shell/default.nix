@@ -3,9 +3,9 @@
 {
   imports = [ ./zsh.nix ];
 
-  # NixOS only links /bin/sh. Upstream scripts use #!/bin/bash — tmpfiles provides it.
+  # NixOS only links sh; /bin is now a symlink to usr/bin, so a link in a real /bin breaks the binsh snippet.
   systemd.tmpfiles.rules = [
-    "L /bin/bash - - - - ${pkgs.bashInteractive}/bin/bash"
+    "L /usr/bin/bash - - - - ${pkgs.bashInteractive}/bin/bash"
   ];
 
   environment.systemPackages = with pkgs; [
