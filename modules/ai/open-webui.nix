@@ -121,7 +121,8 @@ in
 
       # Autocomplete fires extra Ollama calls on every keystroke — too expensive on 12 GB VRAM.
       ENABLE_AUTOCOMPLETE_GENERATION = "False";
-      GLOBAL_LOG_LEVEL = "DEBUG"; # Always-on service — DEBUG helps trace prompt/token issues
+      # DEBUG logged ~50k aiosqlite lines/hour and filled the 1 GB journald cap in ~30h; raise temporarily to trace prompt issues.
+      GLOBAL_LOG_LEVEL = "INFO";
       # WEBUI_AUTH stays on (first user becomes admin). Secret key persists in stateDir — don't rotate casually.
 
       # Speech I/O — URLs come from ai.voice catalog; Open WebUI uses OpenAI-compatible endpoints.
