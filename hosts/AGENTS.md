@@ -25,7 +25,7 @@ nix build .#nixosConfigurations.vps.config.system.build.toplevel
 
 ## Rules
 - `hardware-configuration.nix` is per-machine — never copy between hosts
-- VPS secrets: `secrets/vps.yaml` (sops). Age private keys stay in `~/.secrets/`
+- VPS secrets: `secrets/vps.yaml` (sops). VPS age private key is in `secrets/operator.yaml`
 
 ## Related
 

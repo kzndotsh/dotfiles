@@ -21,7 +21,6 @@ dotfiles/
 ├── README.md
 ├── .sops.yaml
 ├── .statix.toml
-├── .env.example               # tofu token template (copy to `.env.kzn`)
 ├── AGENTS.md
 ├── .github/                   # AGENTS.md only (no Actions workflows)
 ├── docs/                      # resources.md (reference links)
@@ -47,7 +46,10 @@ dotfiles/
 ├── infra/                     # Terranix Nix; tofu state in `infra/state/kzn/`
 ├── packages/                  # one subdir per package (see packages/AGENTS.md)
 ├── secrets/vps.yaml           # encrypted VPS (kzn.sh)
-├── secrets/cloudflared.yaml
+├── secrets/desktop.yaml       # encrypted desktop service keys
+├── secrets/cloudflared.yaml   # encrypted tunnel creds
+├── secrets/operator.yaml      # encrypted VPS/admin keys, admin key only
+├── secrets/infra.env          # encrypted OpenTofu tokens, admin key only
 ├── assets/wallpaper.png
 └── references/                # vendored, read-only
 ```
@@ -87,8 +89,8 @@ Every tracked directory has an **AGENTS.md** except generated `.terraform/`, ven
 | Music production           | `modules/music/`                                                     | See `music/AGENTS.md`                        |
 | Blender / 3D               | `modules/3d/` (`threeD.*`)                                           | HIP Cycles via `pkgsRocm.blender`; see `3d/AGENTS.md` |
 | Wine (shared)              | `modules/wine/`                                                      | wine-tkg; gaming + music                     |
-| kiro-gateway / models      | `modules/ai/kiro-gateway.nix`, `packages/kiro-gateway/`              | `:9000`, keys in `~/.secrets/ai.env`         |
-| llmcord (Discord bot)      | `modules/ai/llmcord.nix`                                             | `ai.llmcord`; `~/.secrets/llmcord.env` (`DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`) |
+| kiro-gateway / models      | `modules/ai/kiro-gateway.nix`, `packages/kiro-gateway/`              | `:9000`, `ai` group in `secrets/desktop.yaml` |
+| llmcord (Discord bot)      | `modules/ai/llmcord.nix`                                             | `ai.llmcord`; `llmcord` group in `secrets/desktop.yaml` |
 | Kiro Crew                  | `modules/ai/kirocrew.nix`, `kirocrew-mullvad.nix`, `packages/kirocrew/` | Loopback `:5476`, drives `kiro-cli`; Mullvad netns → **system** unit; `crew.kzn.sh` behind Cloudflare Access |
 | OpenAI Codex CLI           | `modules/dev/codex.nix` (`dev.codex`)                                | `/etc/codex/config.toml` defaults + `~/.codex/AGENTS.md` from `modules/dev/claude/`; ChatGPT desktop behind `dev.codex.desktop.enable` |
 | OpenCode                   | `modules/ai/opencode.nix`                                            | `~/.config/opencode/opencode.jsonc` (tmpfiles); Kiro provider → `:9000` |
@@ -102,10 +104,11 @@ Every tracked directory has an **AGENTS.md** except generated `.terraform/`, ven
 | Themed CLI wrappers        | `modules/wrappers/`                                                  | fuzzel, ghostty, profanity, btop-rocm, micro, lazygit, gitkraken |
 | Global JS/Python (mise)    | `modules/dev/mise.nix`, `modules/desktop/xdg.nix`                      | Pins in Nix; `systemctl --user restart mise-global-tools` after changes |
 | VPS service / DNS          | `hosts/vps/configuration.nix`, `infra/cloudflare.nix`              | sops secrets                                 |
-| Provision / destroy VPS    | `infra/state/kzn/`                                                   | `nix run .#vps-plan` (`.env.kzn`)            |
+| Provision / destroy VPS    | `infra/state/kzn/`                                                   | `nix run .#vps-plan` (`secrets/infra.env`)   |
 | Hardened VM image          | `hosts/hardened-vm/`, `nix run .#vm-install`                         | LUKS passphrase → `/tmp/luks-password`       |
 | Windows 11 libvirt guest   | `hosts/windows-vm/`                                               | ISO + viostor/NetKVM/guest tools: `hosts/windows-vm/AGENTS.md` |
 | Custom flake package       | `packages/`, `flake.nix` outputs                                     | Pin hashes on src/patch changes              |
+| Desktop secrets            | `modules/secrets.nix`, `secrets/desktop.yaml`                        | `sops secrets/desktop.yaml`; see `secrets/AGENTS.md` |
 | VPS secrets                | `secrets/vps.yaml`                                                   | `sops secrets/vps.yaml`                      |
 | Lint Nix                   | repo root                                                            | `statix check .`, `deadnix . --exclude references archive` |
 | Infra SVG                  | `topology.nix` + flake `topology.x86_64-linux`                      | `nix build .#topology.x86_64-linux.config.output` |
@@ -128,7 +131,7 @@ Every tracked directory has an **AGENTS.md** except generated `.terraform/`, ven
 
 ### Never
 
-- Commit `~/.secrets/vps-age.key`, `~/.secrets/copyparty.env`, `.env.*`, initrd host keys, or Discord/API tokens
+- Commit age private keys, `.env.*`, initrd host keys, or any plaintext token
 - Hand-edit `infra/state/kzn/config.tf.json` (Terranix generates it)
 - Edit `references/` vendored trees — copy patterns into `modules/` or `hosts/`
 - Put secrets in `AGENTS.md`
@@ -163,11 +166,11 @@ Before marking a dotfiles task complete:
 - `nix build .#nixosConfigurations.hardened-vm.config.system.build.diskoImages` — VM image (currently fails: vmTools `kernel-modules` has no `target`; verify with `.toplevel`)
 - `nix build .#nixosConfigurations.vps.config.system.build.toplevel` — kzn VPS eval
 - `nix flake check --no-build` — validate flake
-- `nix run .#vps-plan` / `vps-apply` / `vps-destroy` — OpenTofu (`.env.kzn`, `infra/state/kzn/`); does not install NixOS
+- `nix run .#vps-plan` / `vps-apply` / `vps-destroy` — OpenTofu (`secrets/infra.env`, `infra/state/kzn/`); does not install NixOS
 - `nix run .#crew-plan` / `crew-apply` — same, `-target`ed to the crew tunnel + Cloudflare Access only
-- `nix run .#vps-install -- root@<ip>` — nixos-anywhere (`~/.secrets/vps-age.key` + initrd host key)
+- `nix run .#vps-install -- root@<ip>` — nixos-anywhere (age key + initrd host key from `secrets/operator.yaml`)
 - `nix run .#vps-switch -- root@<ip>` — remote switch on installed VPS
-- `nix run .#vps-tunnels-sync` — `~/.secrets/cloudflared/<name>.json` for each `identity.namedTunnels` entry (kiro, files, crew) + `secrets/cloudflared.yaml`
+- `nix run .#vps-tunnels-sync` — `secrets/cloudflared.yaml` from tofu output for each `identity.namedTunnels` entry (kiro, files, crew); rebuild the desktop after
 - `nix run .#vm-install` — hardened-vm disko → libvirt (sudo)
 - `nix run .#windows-vm-install -- /path/to/Win11.iso` — 128G qcow2 + copy ISO to pool (sudo); attach hdc yourself (see `hosts/windows-vm/AGENTS.md`)
 - `nix run .#topology-render` — build SVGs to `/tmp/nix-topology-out` (IFD; overlay only on `topologyPkgs`)
@@ -195,13 +198,13 @@ Before marking a dotfiles task complete:
 
 ## Secrets
 
-sops-nix. `secrets/vps.yaml` is encrypted and safe to commit. VPS decrypts via age key at `/var/lib/sops-nix/key.txt` (from `~/.secrets/vps-age.key` at install).
+sops-nix on desktop and VPS; both decrypt with `/var/lib/sops-nix/key.txt`. Files, keys and how to add a secret: [`secrets/AGENTS.md`](secrets/AGENTS.md).
 
 ## Deploy gotchas
 
-- `.env.kzn` — Hetzner + Cloudflare for kzn.sh only
+- `secrets/infra.env` — Hetzner + Cloudflare for kzn.sh only
 - `infra/state/kzn/config.tf.json` is generated — never edit manually
-- Flake apps use `vps-*` names but cwd/state is `infra/state/kzn/` + `.env.kzn`
+- Flake apps use `vps-*` names but cwd/state is `infra/state/kzn/` + `secrets/infra.env`
 - Caddy `withPlugins` hash must match plugin version exactly
 - VPS LUKS unlock: `ssh -p 2222 root@<ip>` then `systemd-tty-ask-password-agent`; SSH on 22 after boot
 

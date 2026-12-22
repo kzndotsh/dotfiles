@@ -63,7 +63,7 @@ Never read, list, search, open, edit, or otherwise touch anything under `/mnt/cr
 
 ## Secrets
 
-- Secrets live in `~/.secrets/`, `.env*`, sops files, and 1Password. Never read, print, cat, or commit them, and never paste their values into commands or files. Reference them by path.
+- Secrets live in `/run/secrets*`, `~/.secrets/`, `~/.config/sops/`, `.env*`, sops files, and 1Password. Never read, print, cat, or commit them, and never paste their values into commands or files. Reference them by path.
 - Encrypted `secrets/*.yaml` ciphertext is fine to commit; age keys and `.env.*` are not.
 
 ## Docs and research

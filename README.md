@@ -5,7 +5,7 @@
 My personal NixOS flake: [Sway](https://swaywm.org/) desktop, hardened libvirt VM, Hetzner VPS. System modules only; no Home Manager. [Tokyo Night](https://github.com/folke/tokyonight.nvim) on the desktop stack.
 
 > [!IMPORTANT]
-> These dotfiles are built for my hardware, domain, workflows, and secrets. **Not a template**; they will not work out of the box on your machine. Do not `nh os switch` or `nixos-rebuild switch` this flake on foreign hardware. If you fork, start with [`lib/identity.nix`](lib/identity.nix), your own `hardware-configuration.nix`, `.env.kzn`, and `~/.secrets/`; see [AGENTS.md](AGENTS.md) for the rest.
+> These dotfiles are built for my hardware, domain, workflows, and secrets. **Not a template**; they will not work out of the box on your machine. Do not `nh os switch` or `nixos-rebuild switch` this flake on foreign hardware. If you fork, start with [`lib/identity.nix`](lib/identity.nix), your own `hardware-configuration.nix`, and your own age keys and files in `secrets/`; see [AGENTS.md](AGENTS.md) for the rest.
 
 ## Hosts
 
@@ -109,7 +109,7 @@ Tokyo Night (Night). Same palette across [Sway](https://swaywm.org/), [Waybar](h
 - Hosts import modules from **explicit lists** in each `configuration.nix`. Nothing is auto-discovered.
 - [`lib/identity.nix`](lib/identity.nix) feeds NixOS hosts and Terranix (`infra/`).
 - **Cloud** (`vps-plan`, `vps-apply`) provisions Hetzner, Cloudflare DNS, a Cloudflare Worker, and named tunnels from the desktop (`kiro`, `files`, `crew`). `crew` sits behind Cloudflare Access (email one-time PIN). **NixOS** (`vps-install`, `vps-switch`) is a separate step.
-- **Secrets**: sops ciphertext in `secrets/`; private keys and runtime env in `~/.secrets/`.
+- **Secrets**: sops ciphertext in `secrets/`; sops-nix decrypts it to `/run/secrets` at activation. Private age keys stay out of git.
 - **Substituters**: desktop + VM import [`modules/nix/default.nix`](modules/nix/default.nix), which adds Cachix caches (including [nix-gaming](https://github.com/fufexan/nix-gaming)). No separate Cachix CLI install; VPS uses minimal nix settings only.
 
 ## Layout
@@ -151,7 +151,7 @@ nix flake show .
 | Validate flake | `nix flake check --no-build` |
 | Lint Nix | `statix check .` && `deadnix . --exclude references archive` |
 
-The `vps-*` and `crew-*` apps need `.env.kzn` (Hetzner + Cloudflare tokens, Cloudflare account ID, and the Access email list; template in [`.env.example`](.env.example)); `vps-install` also needs the age key at `~/.secrets/vps-age.key`. Everything else is self-contained in the flake.
+The `vps-*` and `crew-*` apps decrypt `secrets/infra.env` (Hetzner + Cloudflare tokens, Cloudflare account ID, and the Access email list) and `vps-install` decrypts `secrets/operator.yaml`, so they need the admin age key. Everything else is self-contained in the flake.
 
 ## Docs
 
