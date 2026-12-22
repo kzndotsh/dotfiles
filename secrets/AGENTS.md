@@ -2,32 +2,41 @@
 
 > Scope: `secrets` — inherits [`AGENTS.md`](../AGENTS.md) unless noted.
 
-sops-nix encrypted secrets (safe to commit ciphertext for the **kzn.sh** VPS).
-
-## Quick facts
-
-- **Verify:** `sops secrets/vps.yaml`
+sops ciphertext, safe to commit. **Key names in the YAML and env files stay readable** in this public repo; values do not. If a name would reveal a service you have not made public, put it in `personal.enc`.
 
 ## Files
-| File | Host | Contents (examples) |
-|------|------|---------------------|
-| `vps.yaml` | `#vps` | Cloudflare, Coturn, Authelia, Zipline, Synapse |
-| `cloudflared.yaml` | desktop (sops backup) | Named tunnel cred JSON for `kiro` / `files` / `crew` |
-| `../.sops.yaml` | rules | Age recipients |
 
-## Commands
-```bash
-sops secrets/vps.yaml
-```
+| File | Opened by | Contents |
+|------|-----------|----------|
+| `desktop.yaml` | admin, ikigai | Desktop service keys, grouped per app (`ai`, `llmcord`, `copyparty`, …) |
+| `cloudflared.yaml` | admin, ikigai | Tunnel credentials for `kiro` / `files` / `crew`, written by `vps-tunnels-sync` |
+| `operator.yaml` | admin only | VPS age keys, VPS initrd host key, Synapse admin token. Never decrypted at boot |
+| `personal.enc` | admin only | Keys no Nix module uses, plus the login password hash. One opaque blob, so key names are hidden too. `sops secrets/personal.enc` |
+| `infra.env` | admin only | OpenTofu tokens for the `vps-*` and `crew-*` apps |
+| `vps.yaml` | old admin, VPS | Cloudflare, Coturn, Authelia, Zipline, Synapse (classical age, not post-quantum) |
+
+## Keys
+
+- Admin: `~/.config/sops/age/keys.txt` (1Password: "sops admin age keys")
+- Desktop: `/var/lib/sops-nix/key.txt`, root only (1Password: "sops ikigai host age key")
+- VPS: `/var/lib/sops-nix/key.txt` on the VPS, installed by `vps-install` from `operator.yaml`
+
+## Add a desktop secret
+
+1. `sops secrets/desktop.yaml`
+2. Next to the service, declare `sops.secrets."group/NAME" = { };`. Use `.path`, or a `sops.templates` env file with `restartUnits`.
+3. Set `owner` only when something running as the desktop user reads it.
 
 ## Rules
-- Ciphertext in `secrets/*.yaml` is safe to commit; private age keys stay in `~/.secrets/`
-- `secrets/vps-*.yaml` is gitignored (pattern for extra VPS secret files); `vps.yaml` is tracked
-- VPS hosts import sops-nix; desktop tokens stay in `~/.secrets/` (e.g. `copyparty.env`, `cloudflared/*.json`)
-- `#vps` age key: `~/.secrets/vps-age.key` — `vps-install` → `/var/lib/sops-nix/key.txt`
-- After editing `vps.yaml`: `nix build .#nixosConfigurations.vps.config.system.build.toplevel`
+
+- Give a service only the keys it uses. Do not share one env file between services.
+- Files owned by the desktop user are readable by anything that user runs. Kiro Crew and Codex are blocked from `/run/secrets.d` in their own modules.
+- User units do not restart on a secret change (`restartUnits` covers system units only).
+- Do not add a classical `age1…` recipient to a post-quantum file. `sops updatekeys` after editing recipients in `../.sops.yaml`.
+- Removing a recipient does not protect old git history: rotate the value itself.
+- Verify: `nix build .#nixosConfigurations.ikigai.config.system.build.toplevel` (fails if a declared key is missing from the file)
 
 ## Related
 
+- [`modules/secrets.nix`](../modules/secrets.nix)
 - [`hosts/vps/AGENTS.md`](../hosts/vps/AGENTS.md)
-- [`Root AGENTS.md`](../AGENTS.md)

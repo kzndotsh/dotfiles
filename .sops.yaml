@@ -12,7 +12,7 @@ creation_rules:
       - age:
           - *admin_pq
           - *ikigai
-  - path_regex: secrets/(infra\.env|operator\.yaml)$
+  - path_regex: secrets/(infra\.env|operator\.yaml|personal\.enc)$
     key_groups:
       - age:
           - *admin_pq
