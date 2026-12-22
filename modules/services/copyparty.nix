@@ -1,19 +1,23 @@
 { pkgs, config, ... }:
 let
-  filesCred = "${config.my.secretsDir}/cloudflared/files.json";
+  filesCred = config.sops.templates."cloudflared-files.json".path;
 in
 {
-  systemd = {
-    tmpfiles.rules = [
-      "d ${config.my.secretsDir}/cloudflared 0700 ${config.my.username} users -"
-    ];
+  sops = {
+    secrets."copyparty/COPYPARTY_ACCOUNT" = { };
+    templates."copyparty.env" = {
+      owner = config.my.username;
+      content = "COPYPARTY_ACCOUNT=${config.sops.placeholder."copyparty/COPYPARTY_ACCOUNT"}\n";
+    };
+  };
 
+  systemd = {
     user.services.copyparty = {
       description = "Copyparty file server";
       wantedBy = [ "default.target" ];
       serviceConfig = {
-        # Credentials live in ~/.secrets/copyparty.env (not in git) because the Cloudflare tunnel exposes this port.
-        EnvironmentFile = "${config.my.secretsDir}/copyparty.env";
+        # The Cloudflare tunnel exposes this port, so the account must have a real password.
+        EnvironmentFile = config.sops.templates."copyparty.env".path;
         ExecStart = "${pkgs.copyparty}/bin/copyparty -a $COPYPARTY_ACCOUNT -v ${config.my.home}/Public::rw,${config.my.username} -e2dsa --qr -z";
         Restart = "on-failure";
       };

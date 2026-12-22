@@ -7,7 +7,7 @@ let
   wget = lib.getExe pkgs.wget;
   git = lib.getExe pkgs.git;
 
-  # dest paths match ComfyUI folder names. CivitAI downloads need a token in ai.env.
+  # dest paths match ComfyUI folder names. CivitAI downloads need `ai.CIVITAI_TOKEN` in secrets/desktop.yaml.
   models = [
     # SDXL checkpoints (Lightning = fast, 4–6 steps / CFG 1–2)
     { url = "https://civitai.com/api/download/models/782002"; dest = "checkpoints/juggernautXL_v9Rdphoto2Lightning.safetensors"; }
@@ -112,6 +112,17 @@ in
     autoStart = false;
   };
 
+  sops = {
+    secrets = {
+      "huggingface/HF_TOKEN" = { };
+      "ai/CIVITAI_TOKEN" = { };
+    };
+    templates."comfyui-models.env".content = ''
+      HF_TOKEN=${config.sops.placeholder."huggingface/HF_TOKEN"}
+      CIVITAI_TOKEN=${config.sops.placeholder."ai/CIVITAI_TOKEN"}
+    '';
+  };
+
   # On-demand disk pull. Does not start ComfyUI. Skips files that already exist.
   systemd.services.comfyui-models = {
     description = "Download ComfyUI models + ComfyUI_MD_Nodes (LLMVRAMManager)";
@@ -124,11 +135,7 @@ in
       TimeoutStartSec = "infinity";
       User = config.my.username;
       Group = "users";
-      # huggingface-token holds HF_TOKEN; ai.env holds CIVITAI_TOKEN and other keys.
-      EnvironmentFile = [
-        "${config.my.secretsDir}/huggingface-token"
-        "${config.my.secretsDir}/ai.env"
-      ];
+      EnvironmentFile = config.sops.templates."comfyui-models.env".path;
     };
     script = ''
       set -euo pipefail

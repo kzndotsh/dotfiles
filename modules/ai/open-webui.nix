@@ -138,6 +138,14 @@ in
     };
   };
 
+  sops = {
+    secrets."open-terminal/OPEN_TERMINAL_API_KEY" = { };
+    templates."open-terminal.env" = {
+      content = "OPEN_TERMINAL_API_KEY=${config.sops.placeholder."open-terminal/OPEN_TERMINAL_API_KEY"}\n";
+      restartUnits = [ "docker-open-terminal.service" ];
+    };
+  };
+
   # Open Terminal — tool backend for the UI (User Settings → Integrations).
   # https://docs.openwebui.com/features/open-terminal/setup/installation/
   virtualisation.oci-containers.containers.open-terminal = {
@@ -145,8 +153,8 @@ in
     # Loopback only: it's a shell API, and Docker port publishing bypasses the NixOS firewall.
     ports = [ "127.0.0.1:8000:8000" ];
     volumes = [ "open-terminal:/home/user" ];
-    # Dedicated secrets file — don't point at ai.env (this container is a shell; env would leak other keys).
-    environmentFiles = [ "${config.my.secretsDir}/open-terminal.env" ];
+    # This container is a shell: anything in its env is readable, so it gets only its own key.
+    environmentFiles = [ config.sops.templates."open-terminal.env".path ];
     autoStart = true;
   };
 }

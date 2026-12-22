@@ -19,7 +19,7 @@ Desktop AI inference, voice, and kiro-gateway. RX 6700 XT (12 GB VRAM, gfx1031; 
 | `kiro-gateway.nix` | `:9000` | yes | Anthropic-compatible proxy |
 | `kirocrew.nix` | `:5476` | login | Kiro Crew gateway (user unit, or system unit with `mullvad.enable`; drives `kiro-cli`) |
 | `kirocrew-mullvad.nix` | — | with crew | Netns `crew` + Mullvad WireGuard + host forwarders (`ai.kirocrew.mullvad`) |
-| `llmcord.nix` | — | yes | Discord bot (llmcord) → kiro-gateway `:9000`; `ai.llmcord.*`; token in `~/.secrets/llmcord.env` |
+| `llmcord.nix` | — | yes | Discord bot (llmcord) → kiro-gateway `:9000`; `ai.llmcord.*`; `llmcord` group in `secrets/desktop.yaml` |
 | `opencode.nix` | — | — | Declarative `~/.config/opencode/opencode.jsonc` (tmpfiles symlink) |
 | `risuai.nix` | `:6001` | no | RisuAI character-chat UI (Docker) — on-demand; loopback only |
 | `airi.nix` | `:6100` | no | AIRI Stage Web companion (Docker) — on-demand |
@@ -59,7 +59,7 @@ nix build .#nixosConfigurations.ikigai.config.system.build.toplevel
 - Unit: **`docker-comfyui`**, not `comfyui`
 - Launch args: `--listen 0.0.0.0 --port 8188 --fp16-vae --lowvram --reserve-vram 2.5`
 - **Do not add:** `--enable-dynamic-vram`, `--disable-smart-memory`, `--reserve-vram 3`, `HIP_LAUNCH_BLOCKING=1`
-- Image must exist locally; `comfyui-models` needs `~/.secrets/huggingface-token` + `CIVITAI_TOKEN` in `~/.secrets/ai.env`
+- Image must exist locally; `comfyui-models` gets `HF_TOKEN` + `CIVITAI_TOKEN` from `secrets/desktop.yaml`
 - First Docker start may create `/opt/comfyui` as root — `chown` once if `comfyui-models` cannot write
 
 ### VRAM (12 GB, 2.5 GB reserved)
@@ -154,7 +154,7 @@ The Yeti X picks up audio bleeding from headphones. w-okada converts everything 
 
 - `moss-tts-nano-fixed`, `chatterbox-tts-rocm` are **local Docker images** (not flake outputs). Fish is the `fish-audio-suite` flake input (github:kzndotsh/fish-audio-suite): `services.fish-audio-suite-proxy` plus the `fish-voice` CLI, both gated on `ai.voice.fish.enable`. The old Docker proxy and standalone voice agent are in local `archive/`
 - Fish proxy: Open WebUI → OpenAI API → Fish native API (fish-audio-suite proxy, systemd service)
-- `fish-voice` (duplex mic → LLM → Fish) reads only process env, `--env-file`, or `./.env`. `ai.env` has just `FISH_API_KEY`; the full voice config (`FISH_VOICE_ID`, LLM keys, tuning) is the suite repo's `.env`, so run `fish-voice --env-file <that file>`. Suite changes reach the desktop via `nix flake update fish-audio-suite`
+- `fish-voice` (duplex mic → LLM → Fish) reads only process env, `--env-file`, or `./.env`. The full voice config (`FISH_VOICE_ID`, LLM keys, tuning) is the suite repo's `.env`, so run `fish-voice --env-file <that file>`. Suite changes reach the desktop via `nix flake update fish-audio-suite`
 - Chatterbox fights Ollama for GPU (~6–7 GB)
 
 ## Open WebUI gotchas
@@ -162,13 +162,13 @@ The Yeti X picks up audio bleeding from headphones. w-okada converts everything 
 - `ENABLE_PERSISTENT_CONFIG=False` — env wins over Admin UI
 - `ENABLE_IMAGE_PROMPT_GENERATION=False` — thinking models break JSON prompt parser
 - `COMFYUI_WORKFLOW_NODES`: `type` + `node_ids` + `key` (not `field` + `node_id`)
-- open-terminal key: `~/.secrets/open-terminal.env` (`OPEN_TERMINAL_API_KEY`)
+- open-terminal key: `open-terminal.OPEN_TERMINAL_API_KEY` in `secrets/desktop.yaml`. The container is a shell, so give it no other secret
 - open-terminal is a shell API: keep it on `127.0.0.1`. Docker-published ports bypass the NixOS firewall, and a `0.0.0.0` bind was reached by internet scanners through a router forward. In Open WebUI, point the integration at `http://localhost:8000`.
 
 ## OpenCode gotchas
 
-- Config: tmpfiles symlink `~/.config/opencode/opencode.jsonc` — Kiro `apiKey` is `{file:~/.secrets/kiro-proxy-api-key}` (written by `kiro-gateway` from `PROXY_API_KEY` in `ai.env`). Do not use `{env:PROXY_API_KEY}` — login session does not source `ai.env`. Only `claude-sonnet-4-6` is defined (1M context / 8192 output, `http://127.0.0.1:9000/v1`); add models in `opencode.nix`. No `ai.*` flag — always on via `modules/ai/default.nix`.
-- After first `ai.env` key setup or key rotation: `sudo systemctl restart kiro-gateway` (recreates the key file), then retry OpenCode.
+- Config: tmpfiles symlink `~/.config/opencode/opencode.jsonc` — Kiro `apiKey` is `{file:/run/secrets/ai/PROXY_API_KEY}` (sops). Do not use `{env:PROXY_API_KEY}` — the login session does not have it. Only `claude-sonnet-4-6` is defined (1M context / 8192 output, `http://127.0.0.1:9000/v1`); add models in `opencode.nix`. No `ai.*` flag — always on via `modules/ai/default.nix`.
+- Key rotation: `sops secrets/desktop.yaml`, then switch. sops-nix restarts kiro-gateway and llmcord; restart OpenCode yourself.
 
 ## Kiro Crew gotchas
 
@@ -183,14 +183,13 @@ The Yeti X picks up audio bleeding from headphones. w-okada converts everything 
 
 ## kiro-gateway gotchas
 
-- Binds `127.0.0.1:9000`; official API key env is `PROXY_API_KEY` in `~/.secrets/ai.env`
-- Syncs `~/.secrets/kiro-proxy-api-key` (mode `600`) for OpenCode on each service start
+- Binds `127.0.0.1:9000`; official API key env is `PROXY_API_KEY` (`ai` group in `secrets/desktop.yaml`). A new gateway variable must also be added to `envVars` in `kiro-gateway.nix`
 - Boot: wait-online is off (`boot/power.nix`), so the startup token refresh can hit no DNS and exit 3. The unit restarts on 3 every 10s with no start limit; only exit 1 (missing key) counts as success. Don't put 3 back in `SuccessExitStatus`: the gateway then stays dead until a manual restart (daily-news and llmcord fail behind it)
-- Kiro Crew confinement (`ai.kirocrew.confine`): user unit runs with `ProtectHome=tmpfs`. Read-write is `projectDirs` plus `stateDirs`; toolchains (`readOnlyDirs`) are read-only. `/mnt`, `/tmp`, docker/libvirt/system-dbus sockets and `/run/user` are hidden because the desktop user is in `docker` and `libvirtd`. Git uses a Nix-written config (no signing). The nix daemon socket is hidden too (user is a nix trusted-user), so `nix` fails inside agents. Tor works via `127.0.0.1:9050` (`curl --socks5-hostname` or `torsocks`); the control socket stays hidden. Residual: full network incl. loopback, world-readable `/etc` and `/nix/store`, readable `~/.kiro/crew/config.json`. Do not point `InaccessiblePaths` at `/mnt/gdrive` (it triggers the automount).
-- Kiro Crew project dirs: keep private paths out of git. List them in `~/.secrets/kirocrew-projects` (`confine.projectDirsFile`; absolute, under `$HOME`, one per line, `#` comments). A systemd generator turns it into a `BindPaths=` drop-in (`kirocrew.service.d/50-projects.conf`); the system generator in Mullvad mode, the user generator otherwise. Lines with whitespace, `..` or outside `$HOME` are skipped (logged to the journal). Apply edits: `sudo systemctl daemon-reload && sudo systemctl restart kirocrew` (`--user` variants without Mullvad). `confine.projectDirs` is for public paths only.
+- Kiro Crew confinement (`ai.kirocrew.confine`): user unit runs with `ProtectHome=tmpfs`. Read-write is `projectDirs` plus `stateDirs`; toolchains (`readOnlyDirs`) are read-only. `/run/secrets.d` is hidden: sops-nix files owned by the desktop user would otherwise be readable by agents. `/mnt`, `/tmp`, docker/libvirt/system-dbus sockets and `/run/user` are hidden because the desktop user is in `docker` and `libvirtd`. Git uses a Nix-written config (no signing). The nix daemon socket is hidden too (user is a nix trusted-user), so `nix` fails inside agents. Tor works via `127.0.0.1:9050` (`curl --socks5-hostname` or `torsocks`); the control socket stays hidden. Residual: full network incl. loopback, world-readable `/etc` and `/nix/store`, readable `~/.kiro/crew/config.json`. Do not point `InaccessiblePaths` at `/mnt/gdrive` (it triggers the automount).
+- Kiro Crew project dirs: keep private paths out of git. List them under `kirocrew-projects` in `secrets/desktop.yaml` (`confine.projectDirsFile`; absolute, under `$HOME`, one per line, `#` comments). A systemd generator turns it into a `BindPaths=` drop-in (`kirocrew.service.d/50-projects.conf`); the system generator in Mullvad mode, the user generator otherwise. Lines with whitespace, `..` or outside `$HOME` are skipped (logged to the journal). Apply edits: switch, then `sudo systemctl daemon-reload && sudo systemctl restart kirocrew` (`--user` variants without Mullvad). `confine.projectDirs` is for public paths only.
 - Kiro Crew direnv: `~/.local/share/direnv` is bound read-only, so approvals made on the desktop show inside Crew but `direnv allow` there fails (`read-only file system`). Run `direnv allow` outside Crew. Keep it read-only: a writable one lets an agent approve its own `.envrc` edit.
 - Kiro Crew devshells: the confined unit sets `BASH_ENV` to a loader that sources the newest `.direnv/flake-profile-*.rc` above `$PWD` (output silenced, `TMPDIR` and `-e`/`-u` restored). `nix develop` cannot work there (daemon socket blocked) and direnv never hooks `bash -c`. The cache only refreshes when desktop direnv runs, so after a project `flake.nix` change `cd` into it outside Crew. Research runs with no project start in `~/.kiro/crew/session-workspaces/<id>` and get neither the devshell nor the project's steering.
-- Kiro Crew via Mullvad (`ai.kirocrew.mullvad.enable`, `modules/ai/kirocrew-mullvad.nix`): the gateway becomes a **system** unit (runs as the desktop user) inside netns `crew`; its only default route is WireGuard from `~/.secrets/mullvad-crew.conf` (Mullvad site, Linux, no kill switch). No LAN or host loopback access, so qBittorrent and Ollama are unreachable. Host forwarders: `127.0.0.1:5476` → dashboard, `10.200.0.1:9050` → Tor. The unit is `systemctl status kirocrew` (not `--user`); `mullvad-crew.service` owns the namespace. The desktop firewall allows all TCP ports, so the namespace is restricted by `iptables -I INPUT` rules in `kirocrew-mullvad.nix` (replies + `9050` only), not by `firewall.interfaces`. Residual: agents can still reach the dashboard on the namespace's own `127.0.0.1:5476`. `kirocrew token` from a normal shell fails (403, namespace mismatch by design); use `kirocrew-token [--ttl 2h]` (sudo + nsenter into the gateway). Do not enable before the conf exists: `kirocrew` binds to `mullvad-crew` and will not start without it.
+- Kiro Crew via Mullvad (`ai.kirocrew.mullvad.enable`, `modules/ai/kirocrew-mullvad.nix`): the gateway becomes a **system** unit (runs as the desktop user) inside netns `crew`; its only default route is WireGuard from `mullvad-crew.conf` in `secrets/desktop.yaml` (Mullvad site, Linux, no kill switch). No LAN or host loopback access, so qBittorrent and Ollama are unreachable. Host forwarders: `127.0.0.1:5476` → dashboard, `10.200.0.1:9050` → Tor. The unit is `systemctl status kirocrew` (not `--user`); `mullvad-crew.service` owns the namespace. The desktop firewall allows all TCP ports, so the namespace is restricted by `iptables -I INPUT` rules in `kirocrew-mullvad.nix` (replies + `9050` only), not by `firewall.interfaces`. Residual: agents can still reach the dashboard on the namespace's own `127.0.0.1:5476`. `kirocrew token` from a normal shell fails (403, namespace mismatch by design); use `kirocrew-token [--ttl 2h]` (sudo + nsenter into the gateway). Do not enable before the conf exists: `kirocrew` binds to `mullvad-crew` and will not start without it.
 - Kiro Crew tunnel: `ai.kirocrew.tunnel.enable` → user unit `cloudflared-crew` → `crew.kzn.sh`, gated by Cloudflare Access (`infra/access.nix`). Creds from `vps-tunnels-sync`. Never expose `:5476` without Access: the agent has shell access.
 - `kiro-gateway` is a **system** unit; named tunnel `cloudflared-kiro` → `kiro.kzn.sh` is a **user** unit (creds from `nix run .#vps-tunnels-sync`)
 - Tunnel user units (`cloudflared-kiro`, `-crew`, `-files`) use `Restart=always`: cloudflared exits 0 on SIGTERM, so `on-failure` left them dead after a stray kill. A hand-made `~/.config/systemd/user/cloudflared-*.service` shadows the Nix unit in `/etc/systemd/user`; don't create one

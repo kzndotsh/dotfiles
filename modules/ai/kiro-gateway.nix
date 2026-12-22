@@ -2,16 +2,25 @@
 # Always-on on 127.0.0.1:9000 (upstream listens on 0.0.0.0:8000 by default).
 # https://github.com/jwadow/kiro-gateway
 #
-# Auth: PROXY_API_KEY in ~/.secrets/ai.env (KIRO_GATEWAY_API_KEY is a local alias).
+# Auth: `ai.PROXY_API_KEY` in secrets/desktop.yaml.
 # Credentials: ACCOUNT_SYSTEM=true stores ~/.config/kiro-gateway/credentials.json
 # instead of a cwd-relative file that could land in the repo.
-# kiro-cli DB path comes from ai.env (KIRO_CLI_DB_FILE).
-{ pkgs, inputs, self, config, ... }:
+{ pkgs, inputs, self, config, lib, ... }:
 let
   dataDir = "${config.my.home}/.config/kiro-gateway";
-  aiEnvFile = "${config.my.secretsDir}/ai.env";
-  # One-line key for OpenCode {file:…} (session does not source ai.env).
-  proxyKeyFile = "${config.my.secretsDir}/kiro-proxy-api-key";
+  tunnelCreds = config.sops.templates."cloudflared-kiro.json".path;
+  # Everything the gateway reads from secrets/desktop.yaml (`ai` group).
+  envVars = [
+    "PROXY_API_KEY"
+    "PROFILE_ARN"
+    "KIRO_CLI_DB_FILE"
+    "AUTO_TRIM_PAYLOAD"
+    "TOOL_DESCRIPTION_MAX_LENGTH"
+    "FAKE_REASONING_MAX_TOKENS"
+    "FAKE_REASONING_BUDGET_CAP"
+    "DEBUG_MODE"
+    "DEBUG_DIR"
+  ];
 
   kiroGatewayPkg = import (self + /packages/kiro-gateway) {
     inherit (pkgs) lib python3 runCommand writeShellApplication;
@@ -19,17 +28,11 @@ let
   };
 
   kiroGatewayStart = pkgs.writeShellScript "kiro-gateway-start" ''
-    set -a
-    if [ -f ${aiEnvFile} ]; then . ${aiEnvFile}; fi
-    set +a
-
-    if [ -z "''${PROXY_API_KEY:-}" ] && [ -z "''${KIRO_GATEWAY_API_KEY:-}" ]; then
-      echo "kiro-gateway: set PROXY_API_KEY or KIRO_GATEWAY_API_KEY in ${aiEnvFile}" >&2
+    if [ -z "''${PROXY_API_KEY:-}" ]; then
+      echo "kiro-gateway: PROXY_API_KEY is empty; set ai.PROXY_API_KEY with: sops secrets/desktop.yaml" >&2
       exit 1
     fi
-    export PROXY_API_KEY="''${PROXY_API_KEY:-$KIRO_GATEWAY_API_KEY}"
     umask 077
-    printf '%s' "''${PROXY_API_KEY}" > ${proxyKeyFile}
     export ACCOUNTS_CONFIG_FILE="''${ACCOUNTS_CONFIG_FILE:-${dataDir}/credentials.json}"
     export ACCOUNTS_STATE_FILE="''${ACCOUNTS_STATE_FILE:-${dataDir}/state.json}"
     export ACCOUNT_SYSTEM="''${ACCOUNT_SYSTEM:-true}"
@@ -38,6 +41,17 @@ let
   '';
 in
 {
+  sops = {
+    # OpenCode reads the proxy key as the desktop user.
+    secrets = lib.genAttrs (map (v: "ai/${v}") envVars) (_: { }) // {
+      "ai/PROXY_API_KEY".owner = config.my.username;
+    };
+    templates."kiro-gateway.env" = {
+      content = lib.concatMapStrings (v: "${v}=${config.sops.placeholder."ai/${v}"}\n") envVars;
+      restartUnits = [ "kiro-gateway.service" ];
+    };
+  };
+
   systemd = {
     services.kiro-gateway = {
       description = "kiro-gateway — Anthropic-compatible proxy (port 9000)";
@@ -52,7 +66,7 @@ in
         Type = "simple";
         User = config.my.username;
         Group = "users";
-        EnvironmentFile = [ "-${aiEnvFile}" ];
+        EnvironmentFile = config.sops.templates."kiro-gateway.env".path;
         ExecStart = kiroGatewayStart;
         Restart = "on-failure";
         RestartSec = 10;
@@ -65,7 +79,6 @@ in
 
     tmpfiles.rules = [
       "d ${dataDir} 0700 ${config.my.username} users -"
-      "d ${config.my.secretsDir}/cloudflared 0700 ${config.my.username} users -"
     ];
 
     # Named tunnel `kiro` → kiro.kzn.sh. Sync creds with `nix run .#vps-tunnels-sync`.
@@ -73,9 +86,9 @@ in
       description = "Cloudflare Tunnel - kiro-gateway";
       after = [ "network-online.target" "kiro-gateway.service" ];
       wantedBy = [ "default.target" ];
-      unitConfig.ConditionPathExists = "${config.my.secretsDir}/cloudflared/kiro.json";
+      unitConfig.ConditionPathExists = tunnelCreds;
       serviceConfig = {
-        ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --credentials-file ${config.my.secretsDir}/cloudflared/kiro.json run --url http://127.0.0.1:9000 kiro";
+        ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --credentials-file ${tunnelCreds} run --url http://127.0.0.1:9000 kiro";
         # cloudflared exits 0 on SIGTERM; on-failure left the tunnel down after a stray kill.
         Restart = "always";
         RestartSec = 5;

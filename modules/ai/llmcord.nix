@@ -1,16 +1,14 @@
 # llmcord — Discord LLM frontend (https://github.com/jakobdylanc/llmcord).
 # Talks to the local kiro-gateway (:9000, OpenAI-compatible /v1) — see kiro-gateway.nix.
 #
-# Secrets (never in the store): ~/.secrets/llmcord.env
-#   DISCORD_BOT_TOKEN=…   DISCORD_CLIENT_ID=…
-# The kiro key comes from ~/.secrets/ai.env (PROXY_API_KEY / KIRO_GATEWAY_API_KEY), same file kiro-gateway reads.
+# Secrets: `llmcord` group and `ai.PROXY_API_KEY` in secrets/desktop.yaml.
 #
 # config.yaml is generated from Nix (JSON ⊂ YAML) and symlinked into the state dir,
 # because llmcord reads ./config.yaml from its cwd. Edit options, not the file.
 { config, lib, pkgs, inputs, ... }:
 let
   cfg = config.ai.llmcord;
-  inherit (config.my) username secretsDir;
+  inherit (config.my) username;
 
   python = pkgs.python3.withPackages (ps: with ps; [
     discordpy
@@ -45,10 +43,7 @@ let
     system_prompt = cfg.systemPrompt;
   };
 
-  # ai.env may only define the KIRO_GATEWAY_API_KEY alias; kiro-gateway mirrors the key to a file.
   start = pkgs.writeShellScript "llmcord-start" ''
-    PROXY_API_KEY="''${PROXY_API_KEY:-''${KIRO_GATEWAY_API_KEY:-$(cat ${secretsDir}/kiro-proxy-api-key 2>/dev/null)}}"
-    export PROXY_API_KEY
     exec ${python}/bin/python ${inputs.llmcord}/llmcord.py
   '';
 
@@ -122,6 +117,18 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    sops = {
+      secrets = lib.genAttrs [ "llmcord/DISCORD_BOT_TOKEN" "llmcord/DISCORD_CLIENT_ID" "ai/PROXY_API_KEY" ] (_: { });
+      templates."llmcord.env" = {
+        content = ''
+          DISCORD_BOT_TOKEN=${config.sops.placeholder."llmcord/DISCORD_BOT_TOKEN"}
+          DISCORD_CLIENT_ID=${config.sops.placeholder."llmcord/DISCORD_CLIENT_ID"}
+          PROXY_API_KEY=${config.sops.placeholder."ai/PROXY_API_KEY"}
+        '';
+        restartUnits = [ "llmcord.service" ];
+      };
+    };
+
     systemd = {
       tmpfiles.rules = [
         "d /var/lib/llmcord 0750 ${username} users -"
@@ -138,7 +145,7 @@ in
           User = username;
           Group = "users";
           WorkingDirectory = "/var/lib/llmcord";
-          EnvironmentFile = [ "-${secretsDir}/ai.env" "-${secretsDir}/llmcord.env" ];
+          EnvironmentFile = config.sops.templates."llmcord.env".path;
           ExecStart = start;
           Restart = "on-failure";
           RestartSec = 10;

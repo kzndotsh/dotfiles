@@ -2,7 +2,7 @@
 #
 #   speaches   :8300  STT  CPU
 #   kokoro     :8880  TTS  CPU
-#   fish       :8849  TTS  cloud — fish-audio-suite proxy, systemd service (FISH_API_KEY in ai.env)
+#   fish       :8849  TTS  cloud — fish-audio-suite proxy, systemd service (`ai.FISH_API_KEY` in secrets/desktop.yaml)
 #                           + `fish-voice` duplex CLI from the same flake
 #   moss       :8851  TTS  CPU  (off by default)
 #   chatterbox :8850  TTS  GPU  (off by default — fights Ollama for VRAM)
@@ -91,11 +91,19 @@ in
       }
     ];
 
+    sops = lib.mkIf cfg.fish.enable {
+      secrets."ai/FISH_API_KEY" = { };
+      templates."fish-audio-suite-proxy.env" = {
+        content = "FISH_API_KEY=${config.sops.placeholder."ai/FISH_API_KEY"}\n";
+        restartUnits = [ "fish-audio-suite-proxy.service" ];
+      };
+    };
+
     # fish-audio-suite flake: native proxy service (start: systemctl start fish-audio-suite-proxy)
     services.fish-audio-suite-proxy = lib.mkIf cfg.fish.enable {
       enable = true;
       autoStart = false;
-      environmentFiles = [ "${config.my.secretsDir}/ai.env" ]; # FISH_API_KEY
+      environmentFiles = [ config.sops.templates."fish-audio-suite-proxy.env".path ];
     };
 
     # fish-voice duplex CLI (PortAudio wrapped in); run: fish-voice --env-file <env with FISH_VOICE_ID + LLM key> (e.g. the suite repo .env)

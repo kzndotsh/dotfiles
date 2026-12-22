@@ -44,7 +44,7 @@ let
 
   # Key read at runtime so it never lands in the store.
   braveMcp = pkgs.writeShellScript "codex-mcp-brave" ''
-    key=${home}/.secrets/brave-api-key
+    key=${config.sops.secrets."brave-api-key".path}
     [ -r "$key" ] || { echo "codex-mcp-brave: $key missing" >&2; exit 1; }
     BRAVE_API_KEY="$(<"$key")" exec npx -y @brave/brave-search-mcp-server
   '';
@@ -164,6 +164,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    sops.secrets."brave-api-key".owner = config.my.username;
+
     # Codex uses the first bwrap on PATH; the bundled fallback needs unprivileged userns.
     environment.systemPackages = [
       cfg.package

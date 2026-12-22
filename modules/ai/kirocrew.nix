@@ -131,6 +131,7 @@ let
     ];
   };
   crewDir = "${home}/.kiro/crew";
+  tunnelCreds = config.sops.templates."cloudflared-crew.json".path;
   pkg = pkgs.callPackage ../../packages/kirocrew { };
   # The gateway only mints owner tokens for callers whose namespaces match its own, and the
   # confined gateway no longer shares your shell's mount and network namespaces. Join them as you.
@@ -200,8 +201,8 @@ in
 
       projectDirsFile = lib.mkOption {
         type = lib.types.str;
-        default = "${config.my.secretsDir}/kirocrew-projects";
-        description = "Untracked list of extra project dirs (absolute, under $HOME, one per line, # comments), bound read-write via a systemd generator. Apply edits with daemon-reload + restart";
+        default = config.sops.secrets."kirocrew-projects".path;
+        description = "List of extra project dirs, encrypted in secrets/desktop.yaml (absolute, under $HOME, one per line, # comments), bound read-write via a systemd generator. Apply edits with daemon-reload + restart";
       };
 
       stateDirs = lib.mkOption {
@@ -235,11 +236,8 @@ in
           ".config/npm"
           ".config/pip"
           ".config/uv"
-          # Search MCP servers read these; only these two files of ~/.secrets are visible to Crew.
-          ".secrets/brave-api-key"
-          ".secrets/tavily-api-key"
         ];
-        description = "Home-relative toolchains and key files the agents use, read-only so they cannot plant binaries the desktop later runs";
+        description = "Home-relative toolchains the agents use, read-only so they cannot plant binaries the desktop later runs";
       };
     };
 
@@ -248,7 +246,7 @@ in
 
       configFile = lib.mkOption {
         type = lib.types.str;
-        default = "${config.my.secretsDir}/mullvad-crew.conf";
+        default = config.sops.secrets."mullvad-crew.conf".path;
         description = "Mullvad WireGuard config (from the Mullvad site, Linux, no kill switch). Kept outside Nix";
       };
     };
@@ -261,6 +259,12 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    sops.secrets = {
+      # The projects generator runs as root (Mullvad mode) or as the desktop user.
+      "kirocrew-projects".owner = config.my.username;
+      "mullvad-crew.conf" = lib.mkIf cfg.mullvad.enable { restartUnits = [ "mullvad-crew.service" ]; };
+    };
+
     environment.systemPackages = [ cfg.package ] ++ lib.optional cfg.mullvad.enable tokenHelper;
 
     systemd = {
@@ -274,9 +278,9 @@ in
           description = "Cloudflare Tunnel - Kiro Crew";
           after = [ "network-online.target" ] ++ lib.optional (!cfg.mullvad.enable) "kirocrew.service";
           wantedBy = [ "default.target" ];
-          unitConfig.ConditionPathExists = "${config.my.secretsDir}/cloudflared/crew.json";
+          unitConfig.ConditionPathExists = tunnelCreds;
           serviceConfig = {
-            ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --credentials-file ${config.my.secretsDir}/cloudflared/crew.json run --url http://127.0.0.1:${toString cfg.port} --http-host-header 127.0.0.1:${toString cfg.port} crew";
+            ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --credentials-file ${tunnelCreds} run --url http://127.0.0.1:${toString cfg.port} --http-host-header 127.0.0.1:${toString cfg.port} crew";
             # cloudflared exits 0 on SIGTERM; on-failure left the tunnel down after a stray kill.
             Restart = "always";
             RestartSec = 5;
@@ -290,9 +294,7 @@ in
       };
 
       tmpfiles.rules =
-        lib.optional cfg.tunnel.enable
-          "d ${config.my.secretsDir}/cloudflared 0700 ${config.my.username} users -"
-        ++ lib.optionals cfg.confine.enable [
+        lib.optionals cfg.confine.enable [
           "d ${crewDir}/xdg-cache 0700 ${config.my.username} users -"
           "d ${crewDir}/xdg-state 0700 ${config.my.username} users -"
           "d ${crewDir}/npm-cache 0700 ${config.my.username} users -"

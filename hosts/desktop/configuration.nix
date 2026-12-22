@@ -3,6 +3,7 @@
   imports = [
     ./hardware-configuration.nix
     ./user.nix
+    ../../modules/secrets.nix
     ../../modules/wrappers
     ../../modules/nix
     ../../modules/desktop
@@ -200,12 +201,12 @@
       mullvad.enable = true;
       confine = {
         enable = true;
-        # Project dirs: ~/.secrets/kirocrew-projects (untracked), see modules/ai/AGENTS.md.
+        # Project dirs: `kirocrew-projects` in secrets/desktop.yaml, see modules/ai/AGENTS.md.
         gitSshKey = ".ssh/id_crew_git";
       };
     };
 
-    # llmcord — Discord LLM frontend backed by kiro-gateway (needs ~/.secrets/llmcord.env).
+    # llmcord — Discord LLM frontend backed by kiro-gateway.
     llmcord = {
       enable = true;
       adminIds = [ 1555808113330757632 ];

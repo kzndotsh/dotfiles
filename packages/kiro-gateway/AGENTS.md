@@ -19,7 +19,7 @@ Local Anthropic-compatible proxy to `kiro-cli` (Amazon Q Developer Pro).
 
 ## Runtime
 
-- API key env: `PROXY_API_KEY` in `~/.secrets/ai.env` (official). `KIRO_GATEWAY_API_KEY` is a local alias.
+- API key env: `PROXY_API_KEY`, from the `ai` group in `secrets/desktop.yaml`.
 - Mutable state: `~/.config/kiro-gateway/` (credentials.json, state.json)
 - Nix module: `modules/ai/kiro-gateway.nix` (also `cloudflared-kiro` user unit)
 

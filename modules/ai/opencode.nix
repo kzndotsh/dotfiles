@@ -1,9 +1,9 @@
 # opencode — declarative ~/.config/opencode/opencode.jsonc via tmpfiles store symlink.
-# Kiro API key via {file:…} (kiro-gateway writes ~/.secrets/kiro-proxy-api-key from ai.env).
+# Kiro API key via {file:…}: the sops secret kiro-gateway.nix declares for the desktop user.
 # Never stored in the Nix store.
 { pkgs, config, ... }:
 let
-  inherit (config.my) home username secretsDir;
+  inherit (config.my) home username;
 
   opencodeConfig = pkgs.writeText "opencode.jsonc" ''
     {
@@ -15,7 +15,7 @@ let
           "name": "Kiro Gateway",
           "options": {
             "baseURL": "http://127.0.0.1:9000/v1",
-            "apiKey": "{file:${secretsDir}/kiro-proxy-api-key}"
+            "apiKey": "{file:${config.sops.secrets."ai/PROXY_API_KEY".path}}"
           },
           "models": {
             "claude-sonnet-4-6": {
