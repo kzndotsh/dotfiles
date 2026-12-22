@@ -20,9 +20,22 @@ in
   environment.etc."xdg/waybar/config.jsonc".text = builtins.toJSON {
     position = "bottom";
     height = 24;
-    modules-left = [ "sway/workspaces" ];
-    modules-center = [ "mpris" ];
-    modules-right = [ "custom/gpu" "cpu" "memory" "pulseaudio" "pulseaudio#input" "custom/notifications" "tray" "clock" ];
+    modules-left = [
+      "sway/workspaces"
+      "mpris"
+    ];
+    modules-right = [
+      "custom/nightlight"
+      "custom/brightness"
+      "custom/gpu"
+      "cpu"
+      "memory"
+      "pulseaudio"
+      "pulseaudio#input"
+      "custom/notifications"
+      "tray"
+      "clock"
+    ];
 
     "sway/workspaces" = {
       disable-scroll = true;
@@ -37,6 +50,26 @@ in
         stopped = "󰓛";
       };
       max-length = 40;
+    };
+
+    # nightlight.nix; text labels so the state never depends on seeing color.
+    "custom/nightlight" = {
+      exec = "nightlight waybar temp";
+      return-type = "json";
+      restart-interval = 5;
+      on-click = "nightlight toggle";
+      on-click-middle = "nightlight reset";
+      on-scroll-up = "nightlight cooler";
+      on-scroll-down = "nightlight warmer";
+    };
+
+    "custom/brightness" = {
+      exec = "nightlight waybar bright";
+      return-type = "json";
+      restart-interval = 5;
+      on-click-middle = "nightlight reset";
+      on-scroll-up = "nightlight brighter";
+      on-scroll-down = "nightlight dimmer";
     };
 
     "custom/gpu" = {
@@ -125,7 +158,7 @@ in
       background: #db4b4b;
     }
 
-    #custom-gpu, #cpu, #memory, #pulseaudio, #custom-notifications, #tray, #clock, #mpris {
+    #custom-nightlight, #custom-brightness, #custom-gpu, #cpu, #memory, #pulseaudio, #custom-notifications, #tray, #clock, #mpris {
       padding: 0 8px;
     }
 
