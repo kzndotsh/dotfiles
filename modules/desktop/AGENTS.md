@@ -8,13 +8,14 @@ WM-agnostic desktop: greeter, theme, fonts, audio, XDG/session, keyring, gnupg b
 
 | File | Role |
 |------|------|
-| `default.nix` | Barrel: audio, greetd, theme, fonts, xdg, keyring, gnupg, security |
+| `default.nix` | Barrel: audio, greetd, theme, fonts, xdg, keyring, gnupg, security, a11y |
 | `greetd.nix` | regreet in cage, wallpaper from `assets/wallpaper.png`, `GDK_SCALE=2` |
 | `theme.nix` | GTK3/4 (Tokyonight-Dark derivation), Kvantum, Qt, cursor |
 | `fonts.nix` | `fonts.packages` + fontconfig rasterizer + `defaultFonts` |
 | `xdg.nix` | mime defaults, zathura + `/etc/zathurarc`, session env (1Password agent, ghostty, mise, npm/pnpm/bun/python PATH + prefixes), `SSL_CERT_FILE` + `/etc/ssl/cert.pem` symlink |
 | `keyring.nix` | gnome-keyring + greetd PAM (`enableGnomeKeyring`) |
 | `gnupg.nix` | `gnupg-xdg-bootstrap` (`config.my.home` / `username`) |
+| `a11y.nix` | `services.gnome.at-spi2-core` on. Off means nixpkgs exports `NO_AT_BRIDGE=1` + `GTK_A11Y=none` and no assistive tool can read apps. Orca was tried and removed (Sway can't give it global keys) |
 | `security.nix` | `wheelNeedsPassword = mkDefault false`, `@users` memlock infinity |
 
 ## Assets

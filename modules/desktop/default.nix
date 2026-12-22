@@ -10,5 +10,6 @@
     ./keyring.nix
     ./gnupg.nix
     ./security.nix
+    ./a11y.nix
   ];
 }
