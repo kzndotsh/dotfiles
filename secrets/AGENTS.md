@@ -21,6 +21,22 @@ sops ciphertext, safe to commit. **Key names in the YAML and env files stay read
 - Desktop: `/var/lib/sops-nix/key.txt`, root only (1Password: "sops ikigai host age key")
 - VPS: `/var/lib/sops-nix/key.txt` on the VPS, installed by `vps-install` from `operator.yaml`
 
+## Change a secret
+
+Run from `~/dotfiles` (sops finds `.sops.yaml` from there). It opens decrypted in `$EDITOR` and re-encrypts on save.
+
+1. Edit the file that holds it:
+   - used by a desktop service: `sops secrets/desktop.yaml`
+   - a key whose name is hidden, or that nothing in Nix uses: `sops secrets/personal.enc`
+   - VPS and admin keys: `sops secrets/operator.yaml`; OpenTofu tokens: `sops secrets/infra.env`
+2. Commit the file.
+3. For `desktop.yaml` only: `nh os switch ~/dotfiles`. System services that use the key restart themselves.
+4. If Copyparty or a tunnel uses it: `systemctl --user restart copyparty cloudflared-kiro cloudflared-files cloudflared-crew`
+
+Print one value: `sops decrypt --extract '["ai"]["FISH_API_KEY"]' secrets/desktop.yaml`
+
+Used outside this repo: `~/Projects/thinktank/newsbot` reads `/run/secrets/ai/PROXY_API_KEY`.
+
 ## Add a desktop secret
 
 1. `sops secrets/desktop.yaml`

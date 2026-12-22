@@ -148,6 +148,7 @@ nix flake show .
 | VPS switch (installed) | `nix run .#vps-switch -- root@<ip>` |
 | Sync tunnel creds | `nix run .#vps-tunnels-sync` |
 | Render topology SVGs | `nix run .#topology-render` |
+| Change a desktop secret | `sops secrets/desktop.yaml`, then `nh os switch ~/dotfiles` ([all files](secrets/AGENTS.md)) |
 | Validate flake | `nix flake check --no-build` |
 | Lint Nix | `statix check .` && `deadnix . --exclude references archive` |
 
