@@ -124,6 +124,7 @@ in
     libva-utils
     ffmpeg
     czkawka-full
+    fsearch
     yt-dlp
     man-pages
     man-pages-posix
@@ -218,6 +219,8 @@ in
     unrar
     file-roller
     nautilus
+    signal-export
+    signal-cli
   ];
 
   environment.pathsToLink = [ "share/thumbnailers" ];
