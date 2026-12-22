@@ -19,6 +19,7 @@ OS install/switch: `vps-install` / `vps-switch`.
 
 - **Verify:** `nix run .#vps-plan` (needs the admin age key)
 - Resource attribute names are Terraform state keys — renaming recreates the VPS / DNS records
+- `hcloud_server.vps` has `prevent_destroy` and ignores `ssh_keys`: Hetzner only reads keys at creation, so changing `identity.sshKey` used to plan a rebuild of the live server. `vps-destroy` fails until you remove `prevent_destroy`. Change login keys with `vps-switch`, not tofu
 - Generated `config.tf.json` in `infra/state/kzn/` — never hand-edit. Nix sources are `default.nix` / `hetzner.nix` / `cloudflare.nix` / `tunnels.nix`.
 
 ## Files

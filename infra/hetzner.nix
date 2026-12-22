@@ -54,6 +54,12 @@ in
         ipv4_enabled = true;
         ipv6_enabled = true;
       };
+      lifecycle = {
+        # Hetzner only reads ssh_keys at creation, so a changed key would rebuild the live server.
+        ignore_changes = [ "ssh_keys" ];
+        # Also blocks `vps-destroy`; remove this line to tear the server down on purpose.
+        prevent_destroy = true;
+      };
     };
   };
 
