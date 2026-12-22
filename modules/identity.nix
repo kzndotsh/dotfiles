@@ -12,6 +12,5 @@
     gitUsername = lib.mkOption { type = lib.types.str; default = identity.gitUsername; };
     sshKey = lib.mkOption { type = lib.types.str; default = identity.sshKey; };
     dotfilesDir = lib.mkOption { type = lib.types.str; default = identity.dotfilesDir; };
-    secretsDir = lib.mkOption { type = lib.types.str; default = identity.secretsDir; };
   };
 }

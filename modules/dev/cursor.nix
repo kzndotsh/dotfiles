@@ -31,10 +31,6 @@ let
       deadnix . --exclude references archive
     fi
 
-    if [[ -n "''${ROOT_WORKTREE_PATH:-}" && -f "''${ROOT_WORKTREE_PATH}/.env.kzn" && ! -f .env.kzn ]]; then
-      cp "''${ROOT_WORKTREE_PATH}/.env.kzn" .env.kzn
-    fi
-
     echo "cursor worktree setup complete"
   '';
 
@@ -59,7 +55,7 @@ let
     2. Run the configured setup (`setup-worktree-unix.sh` or every command in the JSON) **before** editing, committing, or running build commands.
     3. Verify setup succeeded: `direnv` allowed, `nix flake check --no-build` passes.
 
-    Do **not** assume the worktree inherited direnv, `.env.kzn`, or flake checks from the main checkout.
+    Do **not** assume the worktree inherited direnv or flake checks from the main checkout.
 
     When the user runs `/worktree`, state in your plan that worktree setup runs first per this rule.
   '';

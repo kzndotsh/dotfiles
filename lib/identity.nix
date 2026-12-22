@@ -10,7 +10,6 @@ rec {
   gitUsername = "kzndotsh";
   sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINwyVKhwdg8dlt6PAGRl/ayGWUV7H3rfVpg1Ys8MUpV6";
   dotfilesDir = "${home}/dotfiles";
-  secretsDir = "${home}/.secrets";
 
   fqdn = sub: "${sub}.${domain}";
   jid = "${username}@${domain}";
@@ -20,8 +19,6 @@ rec {
   ipv6 = "2a01:4f8:c0c:f781::1";
   gateway4 = "172.31.1.1";
   gateway6 = "fe80::1";
-  ageKey = "vps-age.key";
-  initrdKeyRel = "hosts/vps/initrd_host_key";
 
   vpsDns = [
     "xmpp"

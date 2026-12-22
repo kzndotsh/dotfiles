@@ -119,17 +119,18 @@
         extraArgs = { identity = vpsId; };
       };
 
+      # Tokens for OpenTofu, decrypted into this process only (needs the admin age key).
       sourceEnv = ''
-        if [[ -f "$ENV" ]]; then
-          set -a
-          # shellcheck disable=SC1091
-          source "$ENV"
-          set +a
-        fi
+        PLAIN_ENV="$(${pkgs.sops}/bin/sops --decrypt "$ROOT/secrets/infra.env")"
+        set -a
+        # shellcheck disable=SC1090
+        source <(printf '%s\n' "$PLAIN_ENV")
+        set +a
+        unset PLAIN_ENV
       '';
 
       requireHetznerCloudflare = ''
-        : "''${HCLOUD_TOKEN:?missing HCLOUD_TOKEN — copy .env.example to .env.kzn}"
+        : "''${HCLOUD_TOKEN:?missing HCLOUD_TOKEN — set it with: sops secrets/infra.env}"
         : "''${CLOUDFLARE_API_TOKEN:?missing CLOUDFLARE_API_TOKEN}"
         : "''${TF_VAR_cloudflare_zone_id:?missing TF_VAR_cloudflare_zone_id}"
         : "''${TF_VAR_cloudflare_account_id:?missing TF_VAR_cloudflare_account_id — Cloudflare account ID (Zero Trust)}"
@@ -138,7 +139,6 @@
 
       tofuPrep = ''
         ROOT="$(git rev-parse --show-toplevel)"
-        ENV="$ROOT/.env.kzn"
         WORK="$ROOT/infra/state/kzn"
         mkdir -p "$WORK"
         cd "$WORK"
@@ -330,8 +330,6 @@
             set -euo pipefail
             ROOT="$(git rev-parse --show-toplevel)"
             HOST="''${1:-root@${identity.ipv4}}"
-            AGE_KEY="${identity.secretsDir}/${identity.ageKey}"
-            INITRD="$ROOT/${identity.initrdKeyRel}"
             cd "$ROOT"
 
             echo "Enter LUKS password for the kzn VPS:"
@@ -340,21 +338,12 @@
             TMPDIR=$(mktemp -d)
             echo "$LUKS_PASS" > "$TMPDIR/luks-password"
 
-            mkdir -p "$TMPDIR/etc/ssh" "$(dirname "$INITRD")"
-            if [ ! -f "$INITRD" ]; then
-              ssh-keygen -t ed25519 -f "$INITRD" -N "" -q
-              echo "Generated initrd SSH host key at $INITRD"
-            fi
-            cp "$INITRD" "$TMPDIR/etc/ssh/ssh_host_ed25519_key"
-            chmod 600 "$TMPDIR/etc/ssh/ssh_host_ed25519_key"
-
-            mkdir -p "$TMPDIR/var/lib/sops-nix"
-            if [ ! -f "$AGE_KEY" ]; then
-              echo "Missing $AGE_KEY (VPS sops age key)" >&2
-              exit 1
-            fi
-            cp "$AGE_KEY" "$TMPDIR/var/lib/sops-nix/key.txt"
-            chmod 600 "$TMPDIR/var/lib/sops-nix/key.txt"
+            # Both keys live in secrets/operator.yaml, which only the admin key opens.
+            operator() { ${pkgs.sops}/bin/sops --decrypt --extract "[\"$1\"]" secrets/operator.yaml; }
+            mkdir -p "$TMPDIR/etc/ssh" "$TMPDIR/var/lib/sops-nix"
+            operator vps-initrd-host-key > "$TMPDIR/etc/ssh/ssh_host_ed25519_key"
+            operator vps-age.key > "$TMPDIR/var/lib/sops-nix/key.txt"
+            chmod 600 "$TMPDIR/etc/ssh/ssh_host_ed25519_key" "$TMPDIR/var/lib/sops-nix/key.txt"
 
             echo "Installing NixOS on $HOST via nixos-anywhere (wipes the disk, flake path:$ROOT#vps)..."
             nix run github:nix-community/nixos-anywhere -- \
@@ -385,13 +374,10 @@
           program = toString (pkgs.writers.writeBash "vps-tunnels-sync" ''
             set -euo pipefail
             ROOT="$(git rev-parse --show-toplevel)"
-            ENV="$ROOT/.env.kzn"
             WORK="$ROOT/infra/state/kzn"
-            DEST="${identity.secretsDir}/cloudflared"
             SOPS_OUT="$ROOT/secrets/cloudflared.yaml"
 
-            mkdir -p "$WORK" "$DEST"
-            chmod 700 "$DEST"
+            mkdir -p "$WORK"
             cd "$WORK"
             ${sourceEnv}
             ${requireHetznerCloudflare}
@@ -406,16 +392,11 @@
             ${pkgs.jq}/bin/jq --argjson n '${builtins.toJSON (builtins.attrNames identity.namedTunnels)}' \
               'with_entries(select(.key | IN($n[]))) | map_values(.value)' <<<"$ALL" > "$PLAIN"
 
-            for name in ${nixpkgs.lib.concatStringsSep " " (builtins.attrNames identity.namedTunnels)}; do
-              ${pkgs.jq}/bin/jq -c --arg n "$name" '.[$n]' "$PLAIN" > "$DEST/$name.json"
-              chmod 600 "$DEST/$name.json"
-            done
-
             ${pkgs.sops}/bin/sops --encrypt --input-type json --output-type yaml \
               --filename-override "$SOPS_OUT" "$PLAIN" > "$SOPS_OUT"
 
-            echo "Wrote $DEST/*.json and $SOPS_OUT"
-            echo "Restart user units: systemctl --user restart ${nixpkgs.lib.concatMapStringsSep " " (n: "cloudflared-${n}") (builtins.attrNames identity.namedTunnels)}"
+            echo "Wrote $SOPS_OUT. Commit it, then: nh os switch ~/dotfiles"
+            echo "Then restart: systemctl --user restart ${nixpkgs.lib.concatMapStringsSep " " (n: "cloudflared-${n}") (builtins.attrNames identity.namedTunnels)}"
           '');
           meta.description = "Sync Cloudflare tunnel credentials from tofu output into sops";
         };

@@ -1,5 +1,5 @@
 # Cloudflare Access in front of tunnels marked `access = true` in identity.namedTunnels.
-# Email one-time PIN login; the allowed addresses come from TF_VAR_crew_access_emails (.env.kzn), not git.
+# Email one-time PIN login; the allowed addresses come from TF_VAR_crew_access_emails (secrets/infra.env), not git.
 # The API token needs Account Access: Apps and Policies:Edit.
 { identity, lib, ... }:
 let

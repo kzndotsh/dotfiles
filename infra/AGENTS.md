@@ -8,7 +8,7 @@ These apps are **cloud only** (server + DNS). They do not install or switch NixO
 
 | | |
 |--|--|
-| Env | `.env.kzn` |
+| Env | `secrets/infra.env` (sops, admin key) |
 | Identity | `lib/identity.nix` (flake VPS overlay) |
 | Cwd / state | `infra/state/kzn/` |
 | Apps | `crew-plan` / `crew-apply` (crew tunnel + Access only, `-target`) / `vps-plan` / `vps-apply` / `vps-destroy` / `vps-tunnels-sync` (names say `vps-*`; state is kzn-only) |
@@ -17,7 +17,7 @@ OS install/switch: `vps-install` / `vps-switch`.
 
 ## Quick facts
 
-- **Verify:** `nix run .#vps-plan` (needs `.env.kzn`)
+- **Verify:** `nix run .#vps-plan` (needs the admin age key)
 - Resource attribute names are Terraform state keys — renaming recreates the VPS / DNS records
 - Generated `config.tf.json` in `infra/state/kzn/` — never hand-edit. Nix sources are `default.nix` / `hetzner.nix` / `cloudflare.nix` / `tunnels.nix`.
 
@@ -34,7 +34,7 @@ OS install/switch: `vps-install` / `vps-switch`.
 
 ## Environment
 
-Copy `.env.example` to `.env.kzn`. Needs `TF_VAR_cloudflare_account_id`. Token needs **Cloudflare Tunnel:Edit** and **Access: Apps and Policies:Edit**, plus **Zone: Config Rules:Edit** for the RUM rule. `TF_VAR_crew_access_emails` (JSON list in `.env.kzn`) lists who may pass Access; not committed. After apply: `nix run .#vps-tunnels-sync`.
+Edit with `sops secrets/infra.env`: `HCLOUD_TOKEN`, `CLOUDFLARE_API_TOKEN`, `TF_VAR_cloudflare_zone_id`. Needs `TF_VAR_cloudflare_account_id`. Token needs **Cloudflare Tunnel:Edit** and **Access: Apps and Policies:Edit**, plus **Zone: Config Rules:Edit** for the RUM rule. `TF_VAR_crew_access_emails` (JSON list) lists who may pass Access. After apply: `nix run .#vps-tunnels-sync`.
 
 ## Rules
 

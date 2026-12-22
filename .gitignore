@@ -5,7 +5,6 @@
 # Secrets
 .env
 .env.*
-!.env.example
 hosts/vps/initrd_host_key
 hosts/vps/initrd_host_key.pub
 hosts/hardened-vm/luks-password.txt

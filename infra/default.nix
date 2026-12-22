@@ -1,4 +1,4 @@
-# Terranix source for the kzn.sh VPS. OpenTofu runs from infra/state/kzn/ with tokens in .env.kzn.
+# Terranix source for the kzn.sh VPS. OpenTofu runs from infra/state/kzn/ with tokens in secrets/infra.env.
 { identity, lib, ... }:
 {
   imports = [

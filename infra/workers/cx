@@ -6,7 +6,7 @@
 #   cx -X POST -d 'field=val' https://example.com/path
 #   cx -D - https://example.com/
 #
-# Set PROXY_WORKER in your env or .env.kzn:
+# Set PROXY_WORKER in your env:
 #   export PROXY_WORKER="https://proxy.<acct>.workers.dev"
 
 set -euo pipefail
