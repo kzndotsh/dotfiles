@@ -140,6 +140,7 @@ in
         default = [
           "${home}/.secrets"
           "${home}/.config/sops"
+          "/run/secrets.d"
           "/mnt/crypt"
         ];
         description = "Absolute paths sandboxed commands may not read.";

@@ -104,6 +104,9 @@ let
         "-/run/dbus"
         # The desktop user is a nix trusted-user (wheel), so the daemon socket is a privilege path.
         "-/nix/var/nix/daemon-socket"
+        # sops-nix files are readable by the desktop user, which the agents run as.
+        "-/run/secrets.d"
+        "-/run/secrets-for-users.d"
       ];
       PrivateTmp = true;
     };
