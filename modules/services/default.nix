@@ -4,7 +4,6 @@
   imports = [
     ./docker.nix
     ./qbittorrent.nix
-    ./qui.nix
     ../ai
     ./vagrant.nix
     ./libvirt.nix
