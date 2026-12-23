@@ -17,7 +17,7 @@ sops ciphertext, safe to commit. **Key names in the YAML and env files stay read
 
 ## Keys
 
-- Admin: `~/.config/sops/age/keys.txt` (1Password: "sops admin age keys")
+- Admin: only in 1Password ("sops admin age keys"). `SOPS_AGE_KEY_CMD` (set in `modules/secrets.nix`) fetches it on each `sops` call; approve the 1Password prompt. Needs 1Password > Settings > Developer > Integrate with 1Password CLI. Do not recreate `~/.config/sops/age/keys.txt`
 - Desktop: `/var/lib/sops-nix/key.txt`, root only (1Password: "sops ikigai host age key")
 - VPS: `/var/lib/sops-nix/key.txt` on the VPS, installed by `vps-install` from `operator.yaml`
 

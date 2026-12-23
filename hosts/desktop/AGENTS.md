@@ -35,6 +35,7 @@ wrappers, nix, desktop+sway (XDG/keyring/gnupg/sudo/fonts in desktop barrel), bo
 
 4. It asks for the 1Password sign-in, a login password, `ERASE`, and a disk passphrase. All checks run before the wipe.
 5. Remove the USB stick, `reboot`, then restore your files.
+6. To edit secrets again: sign in to the 1Password app and turn on Settings > Developer > Integrate with 1Password CLI.
 
 - It installs what is on GitHub: push first.
 - Without 1Password: `--key-file <copy of /var/lib/sops-nix/key.txt>`.
