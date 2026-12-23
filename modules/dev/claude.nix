@@ -1,7 +1,7 @@
 # Claude Code global memory (claude/global.md + claude/rules/) — ~/.claude{,-2}/CLAUDE.md + rules/ as real files (desktop only).
 # Real files, not symlinks: Cowork desktop sessions skip a symlinked ~/.claude/CLAUDE.md and rules that point outside the workdir.
 # Activation script, not tmpfiles f+: tmpfiles fails ("File name too long") on arguments this long; C+ never overwrites.
-# settings.json stays Claude Code's (merge ./claude/settings.snippet.json by hand); only claudeMdExcludes is merged in here.
+# settings.json stays Claude Code's (merge ./claude/settings.snippet.json by hand); only claudeMdExcludes and the sound hooks are merged in here.
 {
   lib,
   pkgs,
@@ -33,15 +33,45 @@ let
     ];
   };
 
+  soundFiles = lib.attrNames (builtins.readDir "${src}/sounds");
+
+  soundHook = dir: file: {
+    type = "command";
+    command = "pw-play ${dir}/sounds/${file}";
+    async = true;
+    timeout = 10;
+  };
+
+  soundHooks = dir: {
+    Stop = [ { hooks = [ (soundHook dir "wood-tap.wav") ]; } ];
+    Notification = [
+      {
+        # No idle_prompt: it would chime again a minute after Stop.
+        matcher = "permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input";
+        hooks = [ (soundHook dir "soft-needs-you.wav") ];
+      }
+    ];
+  };
+
   inst = "install -o ${username} -g users";
   jq = lib.getExe pkgs.jq;
 
-  mergeExcludes = dir: excludes: ''
+  # Replaces only hooks that play from our sounds dir, so hooks added by hand survive.
+  mergeSettings = pkgs.writeText "claude-merge-settings.jq" ''
+    def ours: any(.hooks[]?; (.command // "") | contains($sounds));
+    .claudeMdExcludes = ((.claudeMdExcludes // []) + $excludes | unique)
+    | reduce ($hooks | to_entries[]) as $e (.;
+        .hooks[$e.key] = ((.hooks[$e.key] // []) | map(select(ours | not))) + $e.value)
+  '';
+
+  mergeInto = dir: excludes: ''
     f=${dir}/settings.json
     if [ -f "$f" ]; then
       tmp=$(mktemp)
-      if ${jq} --argjson add '${builtins.toJSON excludes}' \
-        '.claudeMdExcludes = ((.claudeMdExcludes // []) + $add | unique)' "$f" > "$tmp" \
+      if ${jq} --arg sounds '${dir}/sounds/' \
+        --argjson excludes '${builtins.toJSON excludes}' \
+        --argjson hooks '${builtins.toJSON (soundHooks dir)}' \
+        -f ${mergeSettings} "$f" > "$tmp" \
         && ! ${jq} -e --slurp '.[0] == .[1]' "$f" "$tmp" > /dev/null; then
         ${inst} -m 0600 "$tmp" "$f"
       fi
@@ -55,7 +85,9 @@ let
     ${inst} -m 0644 ${src}/global.md ${dir}/CLAUDE.md
     ${inst} -m 0644 ${src}/pstack-models.md ${dir}/pstack-models.md
     ${lib.concatMapStrings (f: "${inst} -m 0644 ${src}/rules/${f} ${dir}/rules/${f}\n") ruleFiles}
-    ${mergeExcludes dir excludes}
+    ${inst} -d -m 0755 ${dir}/sounds
+    ${lib.concatMapStrings (f: "${inst} -m 0644 ${src}/sounds/${f} ${dir}/sounds/${f}\n") soundFiles}
+    ${mergeInto dir excludes}
   '';
 in
 {
