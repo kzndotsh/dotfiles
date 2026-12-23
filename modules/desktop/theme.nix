@@ -103,6 +103,8 @@ in
         color-scheme = "prefer-dark";
         font-name = "Inter Nerd Font 12";
       };
+      # Stops GTK apps writing ~/.local/share/recently-used.xbel.
+      "org/gnome/desktop/privacy".remember-recent-files = false;
     };
   }];
 
@@ -125,6 +127,7 @@ in
       gtk-cursor-theme-name=catppuccin-mocha-blue-cursors
       gtk-cursor-theme-size=24
       gtk-font-name=Inter Nerd Font 12
+      gtk-recent-files-enabled=false
       EOF
       # Drop shadow on popup decorations so we don't get a double border around menus.
       echo '.popup decoration { margin: 0; }' > ${user.home}/.config/gtk-3.0/gtk.css
@@ -139,6 +142,7 @@ in
       gtk-cursor-theme-name=catppuccin-mocha-blue-cursors
       gtk-cursor-theme-size=24
       gtk-font-name=Inter Nerd Font 12
+      gtk-recent-files-enabled=false
       EOF
       echo '.popup decoration { margin: 0; }' > ${user.home}/.config/gtk-4.0/gtk.css
     '';
