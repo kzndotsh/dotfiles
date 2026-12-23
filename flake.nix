@@ -318,6 +318,12 @@
           meta.description = "Create the windows-vm qcow2 disk and optionally stage a Windows ISO";
         };
 
+        desktop-install = {
+          type = "app";
+          program = nixpkgs.lib.getExe (import ./hosts/desktop/install.nix { inherit pkgs self identity; });
+          meta.description = "Wipe the Samsung 970 and install ikigai (run from a NixOS USB stick)";
+        };
+
         vps-plan = mkTofuApp "vps-plan" "plan";
         vps-apply = mkTofuApp "vps-apply" "apply";
         vps-destroy = mkTofuApp "vps-destroy" "destroy";

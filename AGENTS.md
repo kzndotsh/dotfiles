@@ -163,6 +163,7 @@ Before marking a dotfiles task complete:
 ## Commands
 
 - `nh os switch ~/dotfiles` — desktop (flake attr `ikigai`)
+- `nix run .#desktop-install` — **wipes the Samsung 970** and reinstalls ikigai; USB stick only (see `hosts/desktop/AGENTS.md`)
 - `nix build .#nixosConfigurations.hardened-vm.config.system.build.diskoImages` — VM image (currently fails: vmTools `kernel-modules` has no `target`; verify with `.toplevel`)
 - `nix build .#nixosConfigurations.vps.config.system.build.toplevel` — kzn VPS eval
 - `nix flake check --no-build` — validate flake

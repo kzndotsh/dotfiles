@@ -14,10 +14,32 @@ Primary desktop — Zen kernel, AMD RX 6700 XT, Sway, local AI stack.
 |------|------|
 | `configuration.nix` | Module imports, gaming / music / `ai.voice` / `ai.risuai` / `ai.airi` / `ai.kirocrew` / `ai.llmcord` / `lab` flags, locale |
 | `user.nix` | Desktop NixOS user (`kaizen`, uid **1002** + groups) |
+| `disko.nix` | Disk layout for the installer only (`disko.enableConfig = false`). Recreates the UUIDs in `hardware-configuration.nix`; change both together |
+| `install.nix` | `nix run .#desktop-install` script (wipe + install from a USB stick) |
 | `hardware-configuration.nix` | LUKS NVMe root, `/boot` vfat, `kvm-amd`, no swap |
 
 ## Imported modules
 wrappers, nix, desktop+sway (XDG/keyring/gnupg/sudo/fonts in desktop barrel), boot, hardware, shell, programs (includes Spicetify), services (pulls in `ai/`), `hosts/hardened-vm/nixvirt.nix` + `hosts/windows-vm/nixvirt.nix` (libvirt domains), `hardening/ssh.nix` + `baseline.nix` + `crowdsec.nix` (not sysctl), network, packages, dev, gaming, music, wine, **lab**
+
+## Reinstall from scratch
+
+**Erases the Samsung 970 only** (matched by serial). Back up `/home` first: it is on that disk.
+
+1. Before: back up files that are not in git (`~`, `infra/state/kzn/`, app logins). Check that 1Password opens on another device; you need its email, Secret Key and password.
+2. Write the minimal NixOS ISO to a USB stick and boot it in UEFI mode. Wi-Fi: `nmtui`. Bigger text: `setfont ter-v32n`.
+3. Run:
+
+   ```bash
+   sudo nix --extra-experimental-features 'nix-command flakes' run github:kzndotsh/dotfiles#desktop-install
+   ```
+
+4. It asks for the 1Password sign-in, a login password, `ERASE`, and a disk passphrase. All checks run before the wipe.
+5. Remove the USB stick, `reboot`, then restore your files.
+
+- It installs what is on GitHub: push first.
+- Without 1Password: `--key-file <copy of /var/lib/sops-nix/key.txt>`.
+- New drive: update `device` in `disko.nix`.
+- It refuses to run on the installed PC (the disk is in use).
 
 ## Host-only options
 - `time.timeZone = America/New_York`, `i18n.defaultLocale = en_US.UTF-8`

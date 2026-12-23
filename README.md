@@ -149,6 +149,7 @@ nix flake show .
 | Sync tunnel creds | `nix run .#vps-tunnels-sync` |
 | Render topology SVGs | `nix run .#topology-render` |
 | Change a desktop secret | `sops secrets/desktop.yaml`, then `nh os switch ~/dotfiles` ([all files](secrets/AGENTS.md)) |
+| Reinstall the desktop | From a NixOS USB stick: [`hosts/desktop/AGENTS.md`](hosts/desktop/AGENTS.md#reinstall-from-scratch) |
 | Validate flake | `nix flake check --no-build` |
 | Lint Nix | `statix check .` && `deadnix . --exclude references archive` |
 

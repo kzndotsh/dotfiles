@@ -1,6 +1,7 @@
 { lib, config, ... }:
 {
   imports = [
+    ./disko.nix
     ./hardware-configuration.nix
     ./user.nix
     ../../modules/secrets.nix
