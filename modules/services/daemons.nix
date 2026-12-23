@@ -17,7 +17,9 @@
       ForwardToSyslog = "no";
       SystemMaxUse = "1G";
       SystemKeepFree = "2G";
-      MaxRetentionSec = "1month";
+      MaxRetentionSec = "7day";
+      # Retention drops whole files, so rotate daily to keep the 7 days accurate.
+      MaxFileSec = "1day";
       Compress = "yes";
     };
   };

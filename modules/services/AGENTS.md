@@ -11,7 +11,7 @@ Desktop services barrel (`default.nix` also imports [`../ai`](../ai/)). sshd is 
 | `default.nix` | Desktop barrel (not sshd). Imports `../ai` plus every file below. |
 | `libvirt.nix` | libvirtd + virt-manager (desktop hypervisor). Domains: `hosts/hardened-vm/nixvirt.nix`, `hosts/windows-vm/nixvirt.nix`. |
 | `copyparty.nix` | User units: copyparty `:3923` + cloudflared tunnel `files` (`files.kzn.sh`). Account is `copyparty.COPYPARTY_ACCOUNT` in `secrets/desktop.yaml`. Tunnel creds: `secrets/cloudflared.yaml`. |
-| `daemons.nix` | udisks, fstrim (weekly), vnstat, gvfs, ananicy-cpp, journald, oomd |
+| `daemons.nix` | udisks, fstrim (weekly), vnstat, gvfs, ananicy-cpp, journald (7 days), oomd |
 | `tor.nix` | System Tor client (`tor.service`), SOCKS `127.0.0.1:9050`, torsocks. Desktop only. |
 | `gdrive.nix` | rclone FUSE automount of Google Drive at `/mnt/gdrive`. Token is `~/.config/rclone/rclone.conf`, not Nix. |
 | `polkit.nix` | Passwordless udisks2 unlock/mount for wheel (incl. HintSystem) |
