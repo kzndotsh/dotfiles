@@ -43,7 +43,19 @@ let
   };
 
   soundHooks = dir: {
-    Stop = [ { hooks = [ (soundHook dir "wood-tap.wav") ]; } ];
+    Stop = [
+      {
+        hooks = [
+          (
+            soundHook dir "wood-tap.wav"
+            // {
+              # Stop also fires while background agents run. Shells are left out: a dev server would mute it for good.
+              command = "jq -e 'any(.background_tasks[]?; .type | IN(\"subagent\", \"workflow\", \"teammate\", \"cloud session\"))' >/dev/null 2>&1 || pw-play ${dir}/sounds/wood-tap.wav";
+            }
+          )
+        ];
+      }
+    ];
     Notification = [
       {
         # No idle_prompt: it would chime again a minute after Stop.
@@ -68,9 +80,9 @@ let
     f=${dir}/settings.json
     if [ -f "$f" ]; then
       tmp=$(mktemp)
-      if ${jq} --arg sounds '${dir}/sounds/' \
-        --argjson excludes '${builtins.toJSON excludes}' \
-        --argjson hooks '${builtins.toJSON (soundHooks dir)}' \
+      if ${jq} --arg sounds ${lib.escapeShellArg "${dir}/sounds/"} \
+        --argjson excludes ${lib.escapeShellArg (builtins.toJSON excludes)} \
+        --argjson hooks ${lib.escapeShellArg (builtins.toJSON (soundHooks dir))} \
         -f ${mergeSettings} "$f" > "$tmp" \
         && ! ${jq} -e --slurp '.[0] == .[1]' "$f" "$tmp" > /dev/null; then
         ${inst} -m 0600 "$tmp" "$f"
