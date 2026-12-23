@@ -180,6 +180,7 @@ in
     claudeDesktop2
     duf
     ncdu
+    testdisk            # photorec (deleted-file recovery) + testdisk (partition repair)
     tokei
     tealdeer
     dog
