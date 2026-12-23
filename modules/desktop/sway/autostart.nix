@@ -26,8 +26,8 @@ in
     exec ${xembedsniproxy}/bin/xembedsniproxy
 
     exec wl-clip-persist --clipboard regular --all-mime-type-regex '.*'
-    exec wl-paste --type text --watch cliphist store
-    exec wl-paste --type image --watch cliphist store
+    # Fresh clipboard history each login. One exec, so the wipe finishes before the watchers store anything.
+    exec sh -c 'cliphist wipe; wl-paste --type text --watch cliphist store & exec wl-paste --type image --watch cliphist store'
     # Bridge image clipboard to X11 for XWayland apps (xclip is in modules/packages).
     exec wl-paste --type image --watch xclip -selection clipboard -t image/png -i
 
