@@ -14,7 +14,7 @@ WM-agnostic desktop: greeter, theme, fonts, audio, XDG/session, keyring, gnupg b
 | `fonts.nix` | `fonts.packages` + fontconfig rasterizer + `defaultFonts` |
 | `xdg.nix` | mime defaults, zathura + `/etc/zathurarc`, session env (1Password agent, ghostty, mise, npm/pnpm/bun/python PATH + prefixes), `SSL_CERT_FILE` + `/etc/ssl/cert.pem` symlink |
 | `keyring.nix` | gnome-keyring + greetd PAM (`enableGnomeKeyring`) |
-| `gnupg.nix` | `gnupg-xdg-bootstrap` (`config.my.home` / `username`) |
+| `gnupg.nix` | `gnupg-xdg-bootstrap` (`config.my.home` / `username`) + `programs.gnupg.agent` with `pinentry-gnome3` (can save passphrases in gnome-keyring) |
 | `a11y.nix` | `services.gnome.at-spi2-core` on. Off means nixpkgs exports `NO_AT_BRIDGE=1` + `GTK_A11Y=none` and no assistive tool can read apps. Orca was tried and removed (Sway can't give it global keys) |
 | `security.nix` | `wheelNeedsPassword = mkDefault false`, `@users` memlock infinity |
 
@@ -85,6 +85,7 @@ Zathura: `pkgs.zathura` here (not `modules/packages`). Tokyo Night + recolor in 
 
 - greetd does not substack `login` PAM — keyring unlock is `pam.services.greetd`, not `login`.
 - Sway also execs `gnome-keyring-daemon --components=secrets`.
+- GPG passphrase popup: `pinentry-mode loopback` in `$GNUPGHOME/gpg.conf` bypasses it. After changing the pinentry, run `gpgconf --kill gpg-agent`. SSH stays on 1Password, so keep `enableSSHSupport` off.
 - `SSH_AUTH_SOCK` / `TERMINAL=ghostty` / bash `HISTFILE` live here so they do not leak onto the VM. Zsh history is `programs.zsh.histFile` in `modules/shell`.
 - **Global JS/Python (mise)**: `sessionVariables` here set mise shims, npm/pnpm/bun/python bin PATH, `UV_PYTHON_DOWNLOADS=never`, and related prefixes. Tool pins and scripting libs live in [`../dev/mise.nix`](../dev/mise.nix). After pin changes: `systemctl --user restart mise-global-tools`.
 
