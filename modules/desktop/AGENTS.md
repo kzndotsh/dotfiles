@@ -83,6 +83,7 @@ Zathura: `pkgs.zathura` here (not `modules/packages`). Tokyo Night + recolor in 
 
 ## Gotchas
 
+- Privacy (`theme.nix` dconf): GTK recent files and thumbnails are off on purpose, so Nautilus shows plain icons. Clipboard history is wiped at login in `sway/autostart.nix`.
 - greetd does not substack `login` PAM — keyring unlock is `pam.services.greetd`, not `login`.
 - Sway also execs `gnome-keyring-daemon --components=secrets`.
 - GPG passphrase popup: `pinentry-mode loopback` in `$GNUPGHOME/gpg.conf` bypasses it. After changing the pinentry, run `gpgconf --kill gpg-agent`. SSH stays on 1Password, so keep `enableSSHSupport` off.

@@ -105,6 +105,9 @@ in
       };
       # Stops GTK apps writing ~/.local/share/recently-used.xbel.
       "org/gnome/desktop/privacy".remember-recent-files = false;
+      # Thumbnails outlive the files they show, so don't make any.
+      "org/gnome/desktop/thumbnailers".disable-all = true;
+      "org/gnome/nautilus/preferences".show-image-thumbnails = "never";
     };
   }];
 
