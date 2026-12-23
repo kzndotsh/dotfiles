@@ -5,9 +5,7 @@
 { lib, config, pkgs, ... }:
 let
   home = config.my.home;
-  user = config.my.username;
   profileConfig = "/var/lib/qBittorrent/qBittorrent/config";
-  osintTorrents = "/run/media/${user}/d1ab1cad-9224-401d-aee7-f635ffb90b15/torrents";
 
   categoryDefaults = {
     download_path = null;
@@ -19,7 +17,6 @@ let
 
   categoriesJson = pkgs.writeText "qbittorrent-categories.json" (
     builtins.toJSON {
-      OSINT = categoryDefaults // { save_path = osintTorrents; };
       Public = categoryDefaults // { save_path = "${home}/Public"; };
       Torrents = categoryDefaults // { save_path = "${home}/Downloads/torrents"; };
       X = categoryDefaults // { save_path = "${home}/Downloads/X"; };
