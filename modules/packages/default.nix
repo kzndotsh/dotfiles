@@ -100,6 +100,7 @@ in
     (withAwsLc newsflash)
     nicotine-plus
     seahorse
+    kdePackages.kleopatra # GUI for PGP keys, encrypting and decrypting
     (withAwsLc tsukimi)
     opencode
     just
